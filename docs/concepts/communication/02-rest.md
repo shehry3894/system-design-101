@@ -1,7 +1,7 @@
 ---
 title: REST
 prerequisites: [How a request travels, API styles]
-grounds: [resource, URI, representation, safe method, idempotent method, status code, header, stateless, ETag, OpenAPI, HATEOAS]
+grounds: [resource, URI, representation, safe method, idempotent method, status code, header, cookie, CORS, HSTS, trace ID, idempotency key, stateless, ETag, OpenAPI, HATEOAS]
 ---
 
 # REST
@@ -77,6 +77,17 @@ Every request and response carries headers: `Name: value` lines before the body.
 | `Allow` | Server | The methods this URI supports. Required with 405 Method Not Allowed. | `Allow: GET, PUT, DELETE` |
 | `Retry-After` | Server | Seconds to wait before trying again, with 429 Too Many Requests or 503 Service Unavailable | `Retry-After: 60` |
 | `Accept-Encoding`, `Content-Encoding` | Client, server | The compression the client accepts, and the one the server used | `Content-Encoding: gzip` |
+
+Browsers and systems of many services add these:
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Set-Cookie`, `Cookie` | Server, then browser | The server stores a small value (a cookie) in the browser, and the browser sends it back on later requests. `HttpOnly` hides it from scripts; `Secure` sends it only over HTTPS (encrypted HTTP). | `Set-Cookie: session=abc; Secure; HttpOnly` |
+| `Origin` | Browser | The site whose page made the request | `Origin: https://shop.example` |
+| `Access-Control-Allow-Origin` | Server | CORS (Cross-Origin Resource Sharing): which other sites' pages may read this response. The browser enforces it. Before some requests it first asks with an `OPTIONS` request, called a preflight. | `Access-Control-Allow-Origin: https://shop.example` |
+| `Strict-Transport-Security` | Server | HSTS (HTTP Strict Transport Security): "use only HTTPS for this site" for `max-age` seconds. Browsers ignore it over plain HTTP. | `Strict-Transport-Security: max-age=31536000` |
+| `traceparent` | Each service | Carries a trace ID that follows one request across many services, so their logs can be joined. From the W3C (World Wide Web Consortium) [Trace Context](https://www.w3.org/TR/trace-context/) standard. | `traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01` |
+| `Idempotency-Key` | Client | Makes a POST safe to retry: the server runs it once and answers a retry with the same result. A [draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) at the IETF (Internet Engineering Task Force), not yet a standard. | `Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"` |
 
 To see them, add `-i` to the first curl command in [Try it](#try-it). Creating an order in our app returns:
 
@@ -179,6 +190,7 @@ Output:
 ## Sources
 - [Fielding 2000, chapter 5: REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) and [Fielding 2008: REST APIs must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven)
 - [RFC 9110: HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110), [RFC 9111: HTTP caching](https://www.rfc-editor.org/rfc/rfc9111), [RFC 5789: PATCH](https://www.rfc-editor.org/rfc/rfc5789), [RFC 6750: Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750), [RFC 6585: 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585), [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113)
+- Headers beyond HTTP itself: [RFC 6265: Cookies](https://www.rfc-editor.org/rfc/rfc6265), [WHATWG Fetch: CORS protocol](https://fetch.spec.whatwg.org/#http-cors-protocol), [FastAPI: CORS](https://fastapi.tiangolo.com/tutorial/cors/), [RFC 6797: HSTS](https://www.rfc-editor.org/rfc/rfc6797), [W3C Trace Context](https://www.w3.org/TR/trace-context/), [Idempotency-Key draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [HTML: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 - FastAPI: [First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/), [Response Status Code](https://fastapi.tiangolo.com/tutorial/response-status-code/), [Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/), [Response Headers](https://fastapi.tiangolo.com/advanced/response-headers/), [Path Operation Configuration](https://fastapi.tiangolo.com/tutorial/path-operation-configuration/), [Generate Clients](https://fastapi.tiangolo.com/advanced/generate-clients/), [Server-Sent Events](https://fastapi.tiangolo.com/tutorial/server-sent-events/)
 - [Google AIP-185: API versioning](https://google.aip.dev/185) and [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md)

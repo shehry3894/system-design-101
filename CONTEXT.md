@@ -74,6 +74,18 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 
 **Header** (HTTP header field): A `Name: value` line sent before the body, such as `Content-Type: application/json`. It says how to read the body or handle the message. Names are case-insensitive.
 
+**Cookie**: A small name-value pair a server stores in the browser with `Set-Cookie`; the browser sends it back in the `Cookie` header.
+
+**Origin**: Protocol plus domain plus port, such as `https://shop.example:443`. Two pages share an origin only if all three match.
+
+**CORS** (Cross-Origin Resource Sharing): Headers with which a server tells browsers that pages from other origins may read its responses.
+
+**HSTS** (HTTP Strict Transport Security): A response header telling browsers to reach the site only over HTTPS, for a set time.
+
+**Trace ID**: An ID that follows one request across many services, sent in the `traceparent` header, so their logs can be joined.
+
+**Idempotency key**: A unique value a client sends with a POST, so the server runs it once even if the client retries.
+
 **Gateway**: A server in front of the real servers that forwards requests to them. Load balancing is one of its jobs.
 _Avoid_: Reverse proxy (same thing; we say gateway)
 
