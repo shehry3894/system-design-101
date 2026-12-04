@@ -1181,6 +1181,27 @@ The owner asked for a "full 100% complete benchmark to see if protobuf is better
 - **Not measured:** a real network, TLS, compression, other languages, REST over HTTP/2, more than one server process.
 
 
+## 13. HTTP headers for the REST page (2026-12-04)
+
+The owner asked which other headers are useful, after `Location`, and asked for a brief "Headers" section on the REST page. RFC texts re-read on 2026-12-04.
+
+- A header field is a name and a value; "Field names are case-insensitive". [RFC 9110 §5.1] HTTP/2 requires field names in lowercase. [RFC 9113 §8.2] That is why `curl -v` showed `location:` in lowercase (foundations page 01).
+- `Content-Type` "indicates the media type of the associated representation", e.g. `application/json`. [RFC 9110 §8.3]
+- `Accept` lets a client state "preferences regarding response media types". [RFC 9110 §12.5.1]
+- `Accept-Encoding` in a request names the content codings acceptable in a response; `Content-Encoding` says which were applied, "primarily used to allow a representation's data to be compressed", e.g. `Content-Encoding: gzip`. [RFC 9110 §12.5.3, §8.4]
+- `Authorization` lets a user agent authenticate itself, "usually, but not necessarily, after receiving a 401". [RFC 9110 §11.6.2] OAuth access tokens go in it with the `Bearer` scheme: `Authorization: Bearer mF_9.B5f-4.1JqM`. [RFC 6750 §2.1]
+- A server sending 401 "MUST send a WWW-Authenticate header field containing at least one challenge". [RFC 9110 §11.6.1]
+- `Cache-Control: max-age=N` (response) means the response turns stale after N seconds; `no-store` means a cache "MUST NOT store any part of either the immediate request or the response". [RFC 9111 §5.2.2.1, §5.2.2.5]
+- `ETag` and `If-None-Match`: already in §10. `If-None-Match` is "primarily used in conditional GET requests". [RFC 9110 §13.1.2]
+- `If-Match` is "most often used with state-changing methods (e.g., POST, PUT, DELETE)" to prevent the "lost update" problem. If the tag does not match, the server "MUST NOT perform the requested method" and may answer 412 (Precondition Failed). [RFC 9110 §13.1.1]
+- `Location` on 201: already in §10. [RFC 9110 §10.2.2, §15.3.2]
+- `Allow` lists the methods a resource supports; a 405 response MUST include it, e.g. `Allow: GET, HEAD, PUT`. [RFC 9110 §10.2.1, §15.5.6]
+- `Retry-After` says how long to wait before a follow-up request, as an HTTP date or seconds. [RFC 9110 §10.2.3] 429 Too Many Requests means "too many requests in a given amount of time ("rate limiting")" and MAY include `Retry-After`. [RFC 6585 §4]
+- Measured on 2026-12-04 with the REST page's `rest_orders.py` (FastAPI 0.165.0, Uvicorn 0.55.0): `curl -i` on `POST /orders` returned `201 Created` with `location: /orders/1`. Uvicorn sent all header names in lowercase over HTTP/1.1, which §5.1 allows.
+- Measured, same day: `PATCH /orders/1` returned `405` with `allow: GET`, although the path also has PUT and DELETE routes. The `Allow` list FastAPI/Starlette sends is incomplete here, so the page's `Allow` example is the RFC's kind, not our app's output.
+- Measured, same day: `opentelemetry-api` 1.46.0, released 2026-12-04, breaks FastAPI 0.165.0 and 0.165.1. FastAPI requires only `opentelemetry-api>=1.44.0`, so a fresh `pip install "fastapi[standard]"` gets 1.46.0, and every request returns 500 (`TypeError: get_logger() takes 1 positional argument ...`). Pinning `opentelemetry-api`, `-sdk` and `-exporter-otlp-proto-http` to 1.45.3 fixes it.
+- **Left out of the page (our call, to keep it brief):** cookies, CORS, HSTS, tracing (`traceparent`) and `Idempotency-Key` (an IETF draft). They belong to browser, security or operations topics, and their own specs were not read here.
+
 ## Open questions
 
 - **Size and speed ratios.** No primary source gives numbers for JSON vs Protobuf size or REST vs gRPC speed. Our scripts measure size (`request_payload_size.py`) and encode/decode time (`request_encode_speed.py`, §12) for our own message. Full-call speed was measured on localhost in Python (§12.1); a real network and other languages are not.
@@ -1208,6 +1229,9 @@ REST and HTTP:
 - Fielding, R. T. (2000). Chapter 6 "Experience and Evaluation": https://ics.uci.edu/~fielding/pubs/dissertation/evaluation.htm
 - Fielding, R. T. (2008). "REST APIs must be hypertext-driven", Untangled blog, 20 Oct 2008: https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven
 - RFC 9110, HTTP Semantics (June 2022, STD 97): https://www.rfc-editor.org/rfc/rfc9110.txt
+- RFC 9110 §5.1, §8.3, §8.4, §10.2.1, §10.2.3, §11.6.1, §11.6.2, §12.5.1, §12.5.3, §13.1.1, §15.5.6, and RFC 9113 §8.2, re-read 2026-12-04 for §13.
+- RFC 6585, Additional HTTP Status Codes (April 2012), §4: https://www.rfc-editor.org/rfc/rfc6585.txt
+- RFC 9111 §5.2.2.1, §5.2.2.5 and RFC 6750 §2.1, re-read 2026-12-04 for §13.
 - RFC 9111, HTTP Caching (June 2022, STD 98): https://www.rfc-editor.org/rfc/rfc9111.txt
 - RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format (December 2017): https://www.rfc-editor.org/rfc/rfc8259.txt
 - OpenAPI Specification v3.2.1 (10 September 2026), the latest listed on spec.openapis.org: https://spec.openapis.org/oas/latest.html (version index: https://spec.openapis.org/oas/)

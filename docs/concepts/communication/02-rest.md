@@ -1,7 +1,7 @@
 ---
 title: REST
 prerequisites: [How a request travels, API styles]
-grounds: [resource, URI, representation, safe method, idempotent method, status code, stateless, ETag, OpenAPI, HATEOAS]
+grounds: [resource, URI, representation, safe method, idempotent method, status code, header, stateless, ETag, OpenAPI, HATEOAS]
 ---
 
 # REST
@@ -57,7 +57,39 @@ sequenceDiagram
 7. **Contract.** REST itself has no contract file. FastAPI generates an OpenAPI description at `/openapi.json` and an interactive page at `/docs`, and client code can be generated from it.
 8. **Changing the API.** No standard says how to version. [Google](https://google.aip.dev/185) puts `v1` in the path; [Azure](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) uses `?api-version=`. FastAPI marks an old route with `deprecated=True`, and `/docs` shows it as deprecated.
 9. **Push.** REST is pull: the client asks each time. For server push over plain HTTP there is SSE (Server-Sent Events), which FastAPI has built in.
-10. **Strict REST.** Roy Fielding, who defined REST, says [a REST API must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven): clients follow links in responses instead of building URIs themselves. Most APIs called REST skip the links, and so does our example. The next section compares the two.
+10. **Strict REST.** Roy Fielding, who defined REST, says [a REST API must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven): clients follow links in responses instead of building URIs themselves. Most APIs called REST skip the links, and so does our example. [Strict REST vs everyday REST](#strict-rest-vs-everyday-rest) compares the two.
+
+### Headers
+Every request and response carries headers: `Name: value` lines before the body. They say how to read the body and how to handle the message. Names are not case-sensitive, so `Location` and `location` are the same header. HTTP/2 always sends them in lowercase.
+- **In real life:** the label on a parcel. Couriers and caches read the label without opening the box.
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Content-Type` | Both | The body's format | `Content-Type: application/json` |
+| `Accept` | Client | The formats the client wants back | `Accept: application/json` |
+| `Authorization` | Client | Who is calling, e.g. with a bearer token | `Authorization: Bearer <token>` |
+| `WWW-Authenticate` | Server | How to log in. Required with 401. | `WWW-Authenticate: Bearer` |
+| `Location` | Server | Where the new resource is, with 201 | `Location: /orders/1` |
+| `Cache-Control` | Both | How long a response may be reused, or `no-store` to never store it | `Cache-Control: max-age=60` |
+| `ETag` | Server | A version label for the response | `ETag: "v1"` |
+| `If-None-Match` | Client | "Send it only if it changed." If not, 304. | `If-None-Match: "v1"` |
+| `If-Match` | Client | "Change it only if it is still this version." If not, 412 Precondition Failed, so no one's update is lost. | `If-Match: "v1"` |
+| `Allow` | Server | The methods this URI supports. Required with 405 Method Not Allowed. | `Allow: GET, PUT, DELETE` |
+| `Retry-After` | Server | Seconds to wait before trying again, with 429 Too Many Requests or 503 Service Unavailable | `Retry-After: 60` |
+| `Accept-Encoding`, `Content-Encoding` | Client, server | The compression the client accepts, and the one the server used | `Content-Encoding: gzip` |
+
+To see them, add `-i` to the first curl command in [Try it](#try-it). Creating an order in our app returns:
+
+```text
+HTTP/1.1 201 Created
+date: Fri, 04 Dec 2026 17:31:46 GMT
+server: uvicorn
+content-length: 27
+content-type: application/json
+location: /orders/1
+
+{"id":1,"total_cents":1050}
+```
 
 ### Strict REST vs everyday REST
 - **Strict REST** (Fielding's): each response links to what the client can do next, so the client only needs the first URL. This rule is called HATEOAS (Hypermedia as the Engine of Application State).
@@ -146,9 +178,9 @@ Output:
 
 ## Sources
 - [Fielding 2000, chapter 5: REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) and [Fielding 2008: REST APIs must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven)
-- [RFC 9110: HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110), [RFC 9111: HTTP caching](https://www.rfc-editor.org/rfc/rfc9111), [RFC 5789: PATCH](https://www.rfc-editor.org/rfc/rfc5789), [RFC 6750: Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750)
+- [RFC 9110: HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110), [RFC 9111: HTTP caching](https://www.rfc-editor.org/rfc/rfc9111), [RFC 5789: PATCH](https://www.rfc-editor.org/rfc/rfc5789), [RFC 6750: Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750), [RFC 6585: 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585), [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113)
 - [HTML: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 - FastAPI: [First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/), [Response Status Code](https://fastapi.tiangolo.com/tutorial/response-status-code/), [Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/), [Response Headers](https://fastapi.tiangolo.com/advanced/response-headers/), [Path Operation Configuration](https://fastapi.tiangolo.com/tutorial/path-operation-configuration/), [Generate Clients](https://fastapi.tiangolo.com/advanced/generate-clients/), [Server-Sent Events](https://fastapi.tiangolo.com/tutorial/server-sent-events/)
 - [Google AIP-185: API versioning](https://google.aip.dev/185) and [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md)
 - Strict vs everyday REST: [Martin Fowler: Richardson Maturity Model](https://martinfowler.com/articles/richardsonMaturityModel.html), [Microsoft Learn: Web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design), [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/), [GitHub Docs: Hypermedia](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia)
-- Full research note: [api-styles.md](../../research/api-styles.md), §2, §9, §10 and §11
+- Full research note: [api-styles.md](../../research/api-styles.md), §2, §9, §10, §11 and §13

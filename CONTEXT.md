@@ -72,6 +72,8 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 
 **HTTP request** (Hypertext Transfer Protocol): A method (like `GET`) plus a target, headers and an optional body.
 
+**Header** (HTTP header field): A `Name: value` line sent before the body, such as `Content-Type: application/json`. It says how to read the body or handle the message. Names are case-insensitive.
+
 **Gateway**: A server in front of the real servers that forwards requests to them. Load balancing is one of its jobs.
 _Avoid_: Reverse proxy (same thing; we say gateway)
 
