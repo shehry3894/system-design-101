@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 2026-11-23. Read this first, together with `CLAUDE.md`.
+Last updated: 2026-12-11. Read this first, together with `CLAUDE.md`.
 
 ## Goal
 
@@ -60,6 +60,12 @@ A from-scratch system design learning hub with **low cognitive load**: short Mar
   - 2026-12-04, reading the REST page: the owner asked what `response.headers["Location"]` does, then which other headers are useful, and asked for a brief "Headers" section. The REST page now has `### Headers`: one table of 12 headers (who sends each, what it does, an example) and real `curl -i` output from our app's POST. Facts: research note §13 (RFC 9110, 9111, 6750, 6585, 9113). `header` is in `CONTEXT.md` and the page's `grounds`. The owner then asked for cookies, CORS, HSTS, tracing and `Idempotency-Key` too ("brief and to the point"): a second small table covers them (6 rows), sourced from RFC 6265, WHATWG Fetch, FastAPI's CORS page, RFC 6797, W3C Trace Context and Idempotency-Key draft-09 (research note §13). Glossary gained cookie, origin, CORS, HSTS, trace ID and idempotency key.
   - **Found 2026-12-04:** `opentelemetry-api` 1.46.0 (released that day) breaks FastAPI 0.165.0 and 0.165.1: every request returns 500. A fresh `pip install "fastapi[standard]"` gets it. The benchmark's `requirements.txt` now pins OpenTelemetry to 1.45.3, and a fresh install plus `run.py --quick` works. The install lines on pages 01 and 02 are unpinned and would hit this; waiting on the owner whether to add a pin there.
   - Also found: FastAPI's 405 for `/orders/1` sends `allow: GET` although PUT and DELETE exist (research note §13).
+- **2026-12-11: interactive-lesson spike, waiting on the owner's pick.** The owner found [designed-to-scale.vercel.app](https://designed-to-scale.vercel.app/) and asked what it is built with and whether our pages could work like it. Its deployed files show Vite, plain JavaScript drawing SVG, and each lesson stored as step data, on Vercel; it has no public repo or license, so nothing is copied. The owner asked to build all three options for one simple lesson and compare. Built in [spikes/interactive-lesson/](../spikes/interactive-lesson/README.md), all from page 01's 11 steps:
+  - A: a Vite lesson player that draws any lesson JSON file (step URLs, keys, moving packets).
+  - B: the same player and data in one self-contained HTML file.
+  - C: a Starlight docs site of all 5 pages (search, sidebar, Mermaid), with B embedded. Material for MkDocs was not used: it is in maintenance mode.
+  - Findings are in the spike README's table. C breaks 21 links between pages and 3 links to code. `scripts/check_links.py` now skips `spikes/`.
+  - Next: the owner tries all three and picks. Then delete the losers, and if A or C wins, update the interactive-HTML rule in `CLAUDE.md` and `docs/_template.md` with the owner's OK.
 
 ## Decisions the owner made
 

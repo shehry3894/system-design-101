@@ -17,6 +17,7 @@ Learn system design step by step, from scratch. Every page explains one idea, wi
 | [Project](project/foodpanda/) | The food-delivery build log and services |
 | [Examples](examples/) | Small runnable snippets: locks, design patterns, SOLID, payload size (JSON vs Protobuf) |
 | [Benchmarks](benchmarks/rest_vs_grpc/README.md) | REST vs gRPC full-call benchmark (latency, calls per second, CPU, bytes) |
+| [Spikes](spikes/interactive-lesson/README.md) | Throwaway prototypes: three ways to make a page interactive (lesson player, one HTML file, docs site) |
 
 ## Run the examples
 

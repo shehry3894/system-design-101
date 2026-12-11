@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-SKIP_DIRS = {".git", ".claude", "node_modules", ".superpowers"}
+# spikes: throwaway prototypes; the Starlight one holds copied pages whose links only work on its site
+SKIP_DIRS = {".git", ".claude", "node_modules", ".superpowers", "spikes"}
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 INLINE_CODE = re.compile(r"`[^`\n]*`")

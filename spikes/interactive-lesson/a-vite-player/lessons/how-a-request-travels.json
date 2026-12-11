@@ -1,0 +1,128 @@
+{
+  "id": "how-a-request-travels",
+  "title": "How a request travels",
+  "page": "docs/00-foundations/01-how-a-request-travels.md",
+  "intro": "You type <code>google.com</code> and a page appears. Your browser has to find the server, connect to it securely, and ask for the page.",
+  "nodes": {
+    "laptop": { "label": "Your laptop", "x": 100, "y": 405 },
+    "router": { "label": "Home router", "x": 300, "y": 405 },
+    "resolver": { "label": "Recursive resolver", "x": 450, "y": 240 },
+    "root": { "label": "Root server", "x": 250, "y": 75 },
+    "tld": { "label": ".com servers", "x": 450, "y": 75 },
+    "auth": { "label": "Google's DNS servers", "x": 650, "y": 75 },
+    "gateway": { "label": "Gateway", "x": 560, "y": 405 },
+    "s1": { "label": "Server", "x": 790, "y": 330 },
+    "s2": { "label": "Server", "x": 790, "y": 405 },
+    "s3": { "label": "Server", "x": 790, "y": 480 }
+  },
+  "links": [
+    { "from": "laptop", "to": "router" },
+    { "from": "router", "to": "resolver" },
+    { "from": "resolver", "to": "root" },
+    { "from": "resolver", "to": "tld" },
+    { "from": "resolver", "to": "auth" },
+    { "from": "tld", "to": "auth", "dashed": true },
+    { "from": "router", "to": "gateway" },
+    { "from": "gateway", "to": "s1" },
+    { "from": "gateway", "to": "s2" },
+    { "from": "gateway", "to": "s3" }
+  ],
+  "steps": [
+    {
+      "title": "Your address",
+      "text": "Your laptop has a private IP (Internet Protocol) address, like <code>192.168.1.20</code>. It only means something inside your home network.",
+      "add": ["laptop"],
+      "focus": ["laptop"],
+      "tags": { "laptop": "192.168.1.20" }
+    },
+    {
+      "title": "NAT (Network Address Translation)",
+      "text": "Your router swaps that private address and port for its own public address and a new port. It remembers the swap so replies find their way back.",
+      "add": ["router"],
+      "focus": ["router"],
+      "tags": { "router": "private → public address" },
+      "flows": [{ "path": ["laptop", "router"], "kind": "request" }]
+    },
+    {
+      "title": "The name exists",
+      "text": "Someone bought <code>google.com</code> from a registrar. The <code>.com</code> registry points the name to Google's DNS (Domain Name System) servers.",
+      "add": ["tld", "auth"],
+      "focus": ["tld", "auth"],
+      "tags": { "tld": "google.com → Google's DNS" }
+    },
+    {
+      "title": "Ask a resolver",
+      "text": "Your OS has a small stub resolver. It hands the question to a recursive resolver.",
+      "add": ["resolver"],
+      "focus": ["resolver"],
+      "tags": { "laptop": "stub resolver" },
+      "flows": [{ "path": ["laptop", "router", "resolver"], "kind": "request", "label": "google.com?" }]
+    },
+    {
+      "title": "Walk the tree",
+      "text": "If the answer isn't cached, the resolver asks a root server. The root points to the <code>.com</code> TLD (top-level domain) servers, and they point to Google's own DNS servers.",
+      "add": ["root"],
+      "focus": ["root", "tld", "auth"],
+      "flows": [
+        { "path": ["resolver", "root"], "kind": "request", "label": "google.com?" },
+        { "path": ["root", "resolver"], "kind": "response", "label": "ask .com" },
+        { "path": ["resolver", "tld"], "kind": "request", "label": "google.com?" },
+        { "path": ["tld", "resolver"], "kind": "response", "label": "ask Google's servers" },
+        { "path": ["resolver", "auth"], "kind": "request", "label": "google.com?" }
+      ]
+    },
+    {
+      "title": "Cache with a TTL (time to live)",
+      "text": "Google's server returns the IP address. Every resolver caches it for its TTL, in seconds.",
+      "focus": ["resolver"],
+      "tags": { "resolver": "cached for its TTL" },
+      "flows": [
+        { "path": ["auth", "resolver"], "kind": "response", "label": "IP address" },
+        { "path": ["resolver", "router", "laptop"], "kind": "response", "label": "IP address" }
+      ]
+    },
+    {
+      "title": "TCP (Transmission Control Protocol)",
+      "text": "The browser connects to that IP on port 443, the standard port for secure web traffic (HTTPS). It takes three packets: SYN, SYN-ACK, ACK.",
+      "add": ["gateway"],
+      "focus": ["gateway"],
+      "tags": { "gateway": "port 443" },
+      "flows": [
+        { "path": ["laptop", "router", "gateway"], "kind": "handshake", "label": "SYN" },
+        { "path": ["gateway", "router", "laptop"], "kind": "handshake", "label": "SYN-ACK" },
+        { "path": ["laptop", "router", "gateway"], "kind": "handshake", "label": "ACK" }
+      ]
+    },
+    {
+      "title": "TLS (Transport Layer Security)",
+      "text": "The browser and server agree on keys, and the server proves who it is with a certificate. In TLS 1.3 this takes one round trip.",
+      "focus": ["gateway"],
+      "tags": { "gateway": "certificate" },
+      "flows": [
+        { "path": ["laptop", "router", "gateway"], "kind": "handshake", "label": "keys" },
+        { "path": ["gateway", "router", "laptop"], "kind": "handshake", "label": "keys + certificate" }
+      ]
+    },
+    {
+      "title": "HTTP (Hypertext Transfer Protocol)",
+      "text": "The browser sends <code>GET /</code> with a <code>Host: google.com</code> header.",
+      "focus": ["laptop"],
+      "flows": [{ "path": ["laptop", "router", "gateway"], "kind": "request", "label": "GET /" }]
+    },
+    {
+      "title": "The front door",
+      "text": "The address usually belongs to a gateway, not the final server. The gateway forwards the request to one of many servers behind it. This is how load balancing works.",
+      "add": ["s1", "s2", "s3"],
+      "focus": ["gateway"],
+      "tags": { "gateway": "load balancing" },
+      "flows": [{ "path": ["gateway", "s2"], "kind": "request", "label": "GET /" }]
+    },
+    {
+      "title": "The way back",
+      "text": "The response returns along the same path. Your router uses its NAT record to hand it to your laptop.",
+      "focus": ["router", "laptop"],
+      "tags": { "router": "NAT record" },
+      "flows": [{ "path": ["s2", "gateway", "router", "laptop"], "kind": "response", "label": "response" }]
+    }
+  ]
+}

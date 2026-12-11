@@ -7,3 +7,7 @@ __pycache__/
 
 # Agent scratch space
 .superpowers/
+
+# Spikes: npm installs and build output
+spikes/**/node_modules/
+spikes/**/dist/

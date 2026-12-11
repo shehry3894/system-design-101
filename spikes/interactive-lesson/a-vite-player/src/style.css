@@ -1,0 +1,64 @@
+:root {
+  --bg: #f6f7f9; --card: #fff; --ink: #1c2330; --muted: #5d6778; --line: #c9d0db;
+  --focus: #2f6fdf; --request: #2f6fdf; --response: #1f9d6b; --handshake: #d9822b; --tag: #fff4e0;
+  color-scheme: light dark;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12161d; --card: #1b212b; --ink: #e6eaf0; --muted: #9aa4b4; --line: #3a4352; --tag: #3b2f1c; }
+}
+body { margin: 0; }
+code { font: 0.9em ui-monospace, Menlo, monospace; background: color-mix(in srgb, var(--line) 35%, transparent); padding: 0 4px; border-radius: 4px; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 12px; }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.lp-head { max-width: 1200px; margin: 0 auto; padding: 20px 20px 0; }
+.lp-head h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.lp-head p { margin: 0; color: var(--muted); }
+.lp-body { max-width: 1200px; margin: 16px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+@media (max-width: 900px) { .lp-body { grid-template-columns: 1fr; } }
+.lp-stage, .lp-panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 0; }
+.lp-stage { padding: 12px; }
+.lp-stage svg { width: 100%; height: auto; display: block; }
+.lp-stage figcaption { display: flex; gap: 14px; align-items: center; font-size: 0.85rem; color: var(--muted); padding: 4px 6px 0; }
+.lp-stage figcaption button { font-size: 0.8rem; padding: 3px 10px; }
+.lp-replay { margin-left: auto; }
+.key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: currentColor; }
+.key.request { color: var(--request); } .key.response { color: var(--response); } .key.handshake { color: var(--handshake); }
+
+.lp-panel { padding: 18px; display: flex; flex-direction: column; }
+.lp-count { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--focus); font-weight: 600; }
+.lp-panel h2 { margin: 4px 0 8px; font-size: 1.25rem; }
+.lp-text { margin: 0 0 16px; flex: 1; }
+.lp-nav { display: flex; gap: 8px; }
+.lp-next { flex: 1; background: var(--focus); color: #fff; border-color: var(--focus); }
+.lp-keys, .lp-source { font-size: 0.78rem; color: var(--muted); margin: 10px 0 0; }
+kbd { font: 0.75rem ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+.lp-dots { max-width: 1200px; margin: 0 auto 24px; padding: 0 20px; list-style: none; display: flex; gap: 6px; flex-wrap: wrap; }
+.lp-dots button { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 0.85rem; }
+.lp-dots button.done { background: color-mix(in srgb, var(--focus) 18%, var(--card)); }
+.lp-dots button[aria-current] { background: var(--focus); color: #fff; border-color: var(--focus); }
+
+/* diagram */
+.link { stroke: var(--line); stroke-width: 2; }
+.link.dashed { stroke-dasharray: 6 5; }
+.node rect { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.node text { fill: var(--ink); font-size: 17px; font-weight: 600; }
+.node.focus > rect:first-child { stroke: var(--focus); stroke-width: 3; }
+.node.fresh { animation: pop 0.4s ease-out; }
+.node .tag { fill: var(--tag); stroke: var(--handshake); stroke-width: 1; }
+.node .tag-text { font-size: 14px; font-weight: 500; }
+.packet circle { fill: currentColor; stroke: var(--card); stroke-width: 2; }
+.packet text { fill: currentColor; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.packet.request { color: var(--request); } .packet.response { color: var(--response); } .packet.handshake { color: var(--handshake); }
+@keyframes pop { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .node.fresh { animation: none; } }
+
+/* lesson list (A only) */
+.top { max-width: 1200px; margin: 0 auto; padding: 14px 20px 0; font-size: 0.9rem; }
+.top a { color: var(--focus); }
+.index { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.index li { margin: 8px 0; }
