@@ -9,7 +9,7 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 <1–2 sentences: what has to be decided. Everyday words only.>
 
 ## The big idea
-<The one difference that matters most. A small table: option, the difference, one analogy. Use one setting (e.g. a restaurant) for the whole page group.>
+<The one difference that matters most. A small table: option, what kind of thing it is (the exact industry word, from its official source), the difference, one analogy. Use one setting (e.g. a restaurant) for the whole page group.>
 
 ## The same task, each way
 <One small task, done with each option, 2–4 lines each. Show the example first, then explain it in 2–4 bullets and name the terms.>

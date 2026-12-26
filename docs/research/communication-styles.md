@@ -163,6 +163,38 @@ Webhooks, SSE and WebSocket are covered in [api-styles.md §1](api-styles.md). N
 | Kafka | event streaming platform | messaging |
 | AsyncAPI | specification for describing message-driven APIs | describing APIs |
 
+## 8. The exact industry word for each name (2026-12-26)
+
+The owner asked for the exact words engineers use. Each was checked on the web that day. "Repo" means read in the project's own GitHub repository; "search" means read as a search extract of the page, not the full page.
+
+| Name | Word used on our pages | Source |
+|---|---|---|
+| REST | architectural style ("a group of software architecture design constraints") | Fielding 2000 ch. 5 (search); MDN Glossary (repo) |
+| RESTful | a service that follows REST's constraints | MDN Glossary: REST (repo) |
+| gRPC | open source RPC framework (its README: "An RPC library and framework") | grpc.io home and FAQ (search); grpc/grpc README (repo) |
+| GraphQL | query language and runtime ("execution engine" in the spec, "server-side runtime" on graphql.org) | GraphQL spec (repo); graphql.org (search) |
+| RPC | model ("the remote procedure call model") | RFC 5531 (search) |
+| SOAP | protocol ("a lightweight protocol intended for exchanging structured information") | W3C SOAP 1.2 Part 1 (search) |
+| MCP | open protocol | MCP specification (§2) |
+| WebSocket | protocol; the browser side is the WebSocket API | RFC 6455 (search); MDN (repo) |
+| SSE | web standard, HTML §9.2; server push | HTML standard (search); MDN (repo) |
+| Webhook | HTTP callback ("user-defined HTTP callbacks"); no protocol of its own | Wikipedia, Svix (search; no standards body defines it) |
+| WebRTC | "several interrelated APIs and protocols" | MDN (repo) |
+| Apache Kafka | event streaming platform; its storage servers are "called the brokers" | Kafka introduction (repo) |
+| RabbitMQ | message broker ("messaging and streaming broker") | rabbitmq-server README (repo); AWS, Wikipedia (search) |
+| MQTT | publish/subscribe messaging protocol | MQTT 5.0 (§4); mqtt.org (search) |
+| AMQP | messaging protocol ("open internet protocol for business messaging") | OASIS AMQP 1.0 overview (search) |
+| Event-driven architecture | architecture style (Azure); architecture pattern (AWS) | Azure Architecture Center, AWS (search) |
+| AsyncAPI, OpenAPI | specification | asyncapi/spec and OAI/OpenAPI-Specification (repo) |
+| Protobuf | data interchange format; "mechanism for serializing structured data" | protobuf README (repo) |
+| FastAPI | web framework | FastAPI README (repo) |
+| Strawberry | GraphQL library | Strawberry README (repo) |
+
+- **The umbrella word.** AWS Prescriptive Guidance has a page called "Communication patterns" and names two, synchronous and asynchronous (search). Microsoft's .NET guide says "communication types" and "communication styles", and calls HTTP "a synchronous protocol" (repo). microservices.io files Messaging and Remote Procedure Invocation as patterns under "communication style" (§1). Our pages say "communication pattern".
+- **Server push** is an established term, also called push technology: communication that the server starts (search: Wikipedia, web.dev). This corrects §1 and the open question below, which called the name ours. Only putting it beside the other two as a third group is ours.
+- **Reverse proxy, load balancer, API gateway.** Reverse proxy is the general word; a load balancer spreads requests over servers; an API gateway is a reverse proxy that also does API jobs such as authentication and rate limiting (search: NGINX/F5, Apache APISIX).
+- **"Strict REST" and "everyday REST" were our own labels.** The established words are the levels of the Richardson Maturity Model: level 2 (HTTP verbs and status codes) and level 3 (hypermedia controls, HATEOAS). (search: Fowler 2010; §11 of api-styles.md)
+
 ## Open questions
 
 - **"Server push" as a group** is this repo's own label; neither microservices.io nor EIP uses it. The push page should say so.

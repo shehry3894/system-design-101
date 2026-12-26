@@ -6,7 +6,7 @@ grounds: [resource, URI, representation, safe method, idempotent method, status 
 
 # REST
 
-REST (Representational State Transfer) is a common way to build an API (Application Programming Interface). It reuses what the web already has: addresses, and a few standard verbs.
+REST (Representational State Transfer) is an **architectural style**: a set of design rules for an API (Application Programming Interface). It is not a protocol, and it is not software that you install. It reuses what the web already has: addresses, and a few standard verbs.
 
 ## The big idea
 
@@ -37,13 +37,13 @@ Anything you can name is a **resource**: an order, a customer, a menu. Each one 
 /orders/1        order 1
 ```
 
-The formal word for this address is **URI** (Uniform Resource Identifier).
+The formal word for this address is **URI** (Uniform Resource Identifier). At work you will also hear **URL** (Uniform Resource Locator) and **endpoint**: a method plus a path, such as `GET /orders/1`.
 
 Use nouns in the address, not verbs. Write `/orders/1`, not `/getOrder?id=1`. [Google's API guide](https://google.aip.dev/121) puts it the same way: resources are nouns, methods are verbs.
 
 ## Part 2: The verb (method)
 
-HTTP (Hypertext Transfer Protocol) gives you a small set of verbs, called **methods**:
+HTTP (Hypertext Transfer Protocol) gives you a small set of verbs. They are called **HTTP methods**, or informally HTTP verbs:
 
 | Method | Says | Example |
 |---|---|---|
@@ -87,7 +87,7 @@ If you meet a number you don't know, use its first digit. A client treats an unk
 
 ## Part 4: The notes on the side (headers)
 
-A **header** is a `Name: value` line that travels with the message. It is like the label on a parcel: you can read it without opening the box.
+An **HTTP header** is a `Name: value` line that travels with the message. It is like the label on a parcel: you can read it without opening the box.
 
 Learn these four first:
 
@@ -346,32 +346,35 @@ location: /orders/1
 
 </details>
 
-### Strict REST vs everyday REST
+### REST with and without links (HATEOAS)
 
-Most APIs that are called "REST" skip one rule of the original definition: **links**.
+Most APIs that are called "REST" skip one rule of the original definition: **links**. The rule's name is **HATEOAS** (Hypermedia as the Engine of Application State).
 
-- **Everyday REST:** the client reads the docs and builds the addresses itself. In real life: a list of saved addresses.
-- **Strict REST:** each answer includes links to what you can do next. In real life: browsing a website by clicking.
+Engineers describe the difference with the **Richardson Maturity Model**, which gives an API a level:
+
+- **Level 2, no links:** resources, HTTP methods and status codes. The client reads the docs and builds the addresses itself. In real life: a list of saved addresses.
+- **Level 3, with links (HATEOAS):** each answer includes links to what you can do next. In real life: browsing a website by clicking.
 
 <details>
 <summary>An example, the trade-offs, and why most APIs skip the links</summary>
 
-A strict REST answer might look like this. No standard says how to write the links.
+A level 3 answer might look like this. No standard says how to write the links.
 
 ```json
 {"id": 1, "total_cents": 1050,
  "links": {"self": "/orders/1", "payment": "/orders/1/payment"}}
 ```
 
-| | Strict REST (links) | Everyday REST (no links) |
+| | Level 3 (with links) | Level 2 (no links) |
 |---|---|---|
 | Good | The server can change its addresses without breaking clients. Links show what is possible next. | Simpler to build. Tools such as OpenAPI support it fully. |
 | Watch out | A link doesn't say which method to use, so clients still need the docs. Clients can still write addresses by hand. | If an address changes, clients break. By the original definition, it isn't REST. |
-| Use when | People use the app directly, or it is a public API whose addresses may change. [GitHub's REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) includes links. | Services call each other and share an OpenAPI file. [Zalando's guidelines](https://opensource.zalando.com/restful-api-guidelines/) ask for this kind. |
+| Use when | People use the app directly, or it is a public API whose addresses may change. [GitHub's REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) includes links. | Services call each other and share an OpenAPI file. [Zalando's guidelines](https://opensource.zalando.com/restful-api-guidelines/) require level 2. |
 
 - **Why skip the links?** Zalando says they add complexity "without real value" in its setting, because its developers read the docs anyway. Microsoft notes that [many published web APIs](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design#web-api-maturity-model) have no links either.
 - **Who set the rule?** Roy Fielding, who defined REST. He says that an API without links ["cannot be RESTful"](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven).
-- **Its formal name** is HATEOAS (Hypermedia as the Engine of Application State). [Martin Fowler](https://martinfowler.com/articles/richardsonMaturityModel.html) explains it with examples.
+- **The model:** [Martin Fowler](https://martinfowler.com/articles/richardsonMaturityModel.html) explains all its levels with examples.
+- **At work,** people say "REST API" or "RESTful API" for both levels.
 
 </details>
 
@@ -380,7 +383,7 @@ A strict REST answer might look like this. No standard says how to write the lin
 <details>
 <summary>Describing, changing and extending your API</summary>
 
-- **Contract.** REST has no contract file of its own. **OpenAPI** is a common format for one. FastAPI writes it for you at `/openapi.json`, and tools can generate client code from it.
+- **Contract.** REST has no contract file of its own. The **OpenAPI Specification** is the usual way to describe one. FastAPI, a Python web framework, writes it for you at `/openapi.json`, and tools can generate client code from it.
 - **Versions.** No standard says how to do it. [Google](https://google.aip.dev/185) puts `v1` in the path; [Azure](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) uses `?api-version=`. FastAPI marks an old route with `deprecated=True`.
 - **Push.** In REST the client always asks first. If the server must send updates, add SSE (Server-Sent Events). FastAPI has it built in.
 - **Format.** The data that the server sends is called a **representation** of the resource. It is often JSON, but a web page or an image works too.
@@ -398,7 +401,7 @@ A strict REST answer might look like this. No standard says how to write the lin
 - [HTML: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 - FastAPI: [First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/), [Response Status Code](https://fastapi.tiangolo.com/tutorial/response-status-code/), [Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/), [Response Headers](https://fastapi.tiangolo.com/advanced/response-headers/), [Path Operation Configuration](https://fastapi.tiangolo.com/tutorial/path-operation-configuration/), [Generate Clients](https://fastapi.tiangolo.com/advanced/generate-clients/), [Server-Sent Events](https://fastapi.tiangolo.com/tutorial/server-sent-events/)
 - [Google AIP-121: Resource-oriented design](https://google.aip.dev/121), [Google AIP-185: API versioning](https://google.aip.dev/185) and [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md)
-- Strict vs everyday REST: [Martin Fowler: Richardson Maturity Model](https://martinfowler.com/articles/richardsonMaturityModel.html), [Microsoft Learn: Web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design), [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/), [GitHub Docs: Hypermedia](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia)
+- REST with and without links: [Martin Fowler: Richardson Maturity Model](https://martinfowler.com/articles/richardsonMaturityModel.html), [Microsoft Learn: Web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design), [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/), [GitHub Docs: Hypermedia](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia)
 - Full research note: [api-styles.md](../../research/api-styles.md), §2, §9, §10, §11 and §13
 
 </details>

@@ -9,7 +9,7 @@ Read these pages in order. Each one builds on the one before.
 | | Page | You will be able to answer |
 |---|---|---|
 | 1 | [How a request travels](docs/00-foundations/01-how-a-request-travels.md) | What happens after I type `google.com`? |
-| 2 | [Communication styles](docs/concepts/communication/00-overview.md) | What are the three ways programs talk to each other? |
+| 2 | [Communication styles](docs/concepts/communication/00-overview.md) | What are the three communication patterns? What exactly are REST, gRPC and Kafka? |
 | 3 | [API styles: GraphQL, gRPC, REST](docs/concepts/communication/01-api-styles.md) | Which one should I pick, and why? |
 | 4 | [REST](docs/concepts/communication/02-rest.md) | How do I read and design a REST call? |
 | 5 | [gRPC](docs/concepts/communication/03-grpc.md) | How do I call a function on another machine? |

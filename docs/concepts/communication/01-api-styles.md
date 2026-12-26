@@ -8,17 +8,17 @@ grounds: [API, API style, HTTP API, JSON, REST, RPC, gRPC, Protobuf, GraphQL, JS
 
 One program asks another for something and waits for the answer. That is [request-response](00-overview.md#1-request-response-ask-and-wait). This page compares the three popular ways to do it.
 
-An **API** (Application Programming Interface) is the list of things that a program lets others ask for. An **API style** is the way you ask.
+An **API** (Application Programming Interface) is the way one program lets others use it: the requests it accepts and the answers it gives. **API style** is a common name for the choice on this page.
 
 ## The big idea
 
 All three can do the same job. They differ in **what you name when you ask**:
 
-| Style | You name | In a restaurant |
-|---|---|---|
-| **REST** (Representational State Transfer) | A thing: "order 42" | You point at a dish on the menu. The kitchen decides what comes on the plate. |
-| **gRPC** ("gRPC Remote Procedure Calls") | An action: "get order" | You and the kitchen share a printed form with numbered boxes. It is quick to fill in and read, if you both have the form. |
-| **GraphQL** | The exact details: "the total of order 42" | "Just the salad, no bread." You get exactly that. |
+| | It is | You name | In a restaurant |
+|---|---|---|---|
+| **REST** (Representational State Transfer) | An architectural style | A thing: "order 42" | You point at a dish on the menu. The kitchen decides what comes on the plate. |
+| **gRPC** ("gRPC Remote Procedure Calls") | An RPC framework | An action: "get order" | You and the kitchen share a printed form with numbered boxes. It is quick to fill in and read, if you both have the form. |
+| **GraphQL** | A query language and its runtime | The exact details: "the total of order 42" | "Just the salad, no bread." You get exactly that. |
 
 ## The same question, asked three ways
 
@@ -44,8 +44,8 @@ Answer:  08 2a 10 9a 08
 
 - It looks like calling a function in your own code, but the function runs on another machine. This idea is called **RPC** (Remote Procedure Call).
 - The answer is only 5 bytes. The JSON answer above is 28.
-- It is small because it is **Protobuf** (Protocol Buffers), a binary format. It sends field *numbers* instead of names. `08 2a` means "field 1 is 42".
-- Both sides need the shared form, a `.proto` file, to know that field 1 is `id`.
+- It is small because it is **Protobuf** (Protocol Buffers), a binary format for sending data. It sends field *numbers* instead of names. `08 2a` means "field 1 is 42".
+- Both sides need the shared form, a `.proto` file, to know that field 1 is `id`. Engineers call it the **contract**.
 
 ### GraphQL: list the details
 
@@ -55,7 +55,7 @@ Answer:  {"data":{"order":{"totalCents":1050}}}
 ```
 
 - The client asked for the total only, so it got the total only.
-- Every question goes to one address, usually `/graphql`.
+- The request is called a **query**. Every query goes to one **endpoint** (a URL that accepts requests), usually `/graphql`.
 
 ## Good and bad sides
 
@@ -345,8 +345,9 @@ curl -X POST localhost:8000/graphql -H 'Content-Type: application/json' \
 <details>
 <summary>Facts that surprise people</summary>
 
+- **Only REST is an architectural style.** gRPC is a framework, and GraphQL is a query language with a runtime. People still compare them as "API styles", because each one leads to a different API.
 - **"HTTP API" is not a fourth style.** It means any API that travels over HTTP. All three styles can.
-- **Most "REST" APIs are not strictly REST.** The original definition asks for links in every answer, and most APIs leave them out. This page uses the everyday meaning. See [Strict REST vs everyday REST](02-rest.md#strict-rest-vs-everyday-rest).
+- **Most "REST" APIs are not strictly REST.** The original definition asks for links in every answer, and most APIs leave them out. This page uses the everyday meaning. See [REST with and without links](02-rest.md#rest-with-and-without-links-hateoas).
 - **REST does not need JSON.** Neither [Roy Fielding](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm), who defined REST, nor [the HTTP standard](https://www.rfc-editor.org/rfc/rfc9110) requires it. The answer can be a web page or an image.
 - **A failed gRPC call still says HTTP 200.** The real result is in a separate field, `grpc-status`.
 - **In Protobuf, the number is the contract, not the name.** You can rename a field and the binary bytes stay the same. If you change its number, [it is a different field](https://protobuf.dev/programming-guides/proto3/). Names do travel in Protobuf's JSON and text formats, so a rename breaks readers there.

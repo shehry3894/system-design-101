@@ -16,7 +16,7 @@ This is called **RPC** (Remote Procedure Call): the function looks local, but it
 order = stub.GetOrder(GetOrderRequest(id=42))   # runs on another server
 ```
 
-gRPC ("gRPC Remote Procedure Calls") is one popular tool for this. Google built it and [shared it as open source in 2015](https://grpc.io/about/).
+gRPC ("gRPC Remote Procedure Calls") is an open source **RPC framework**: software that you install to make these calls. Google built it and [released it as open source in 2015](https://grpc.io/about/).
 
 - **In real life:** you and the kitchen share a printed order form with numbered boxes. You fill in box 1 and box 2. The kitchen has the same form, so it knows what each box means.
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ## Step 1: Write the form
 
-You describe your functions and messages in a `.proto` file:
+You describe your functions and messages in a `.proto` file. Engineers call this the **service definition**, or the **contract**:
 
 ```protobuf
 service Tracking {
@@ -48,7 +48,7 @@ message Status { string state = 1; }
 
 Read it as: "There is a function called `TrackOrder`. You give it an `id`. It returns a stream of statuses."
 
-The `= 1` is **not a value**. It is the box number. gRPC sends the number instead of the name, which keeps messages small. This format is called **Protobuf** (Protocol Buffers).
+The `= 1` is **not a value**. It is the **field number** (the box number on the form). gRPC sends the number instead of the name, which keeps messages small. This format is called **Protobuf** (Protocol Buffers).
 
 > **One rule to remember:** never reuse a number. Old programs would read the new data as the old field.
 
@@ -57,7 +57,7 @@ The `= 1` is **not a value**. It is the box number. gRPC sends the number instea
 A tool reads the `.proto` file and writes code for you, in many languages. You get two parts:
 
 - The **stub**, for the client. It has the same functions as the server. You call it, and it sends the message.
-- The **servicer**, for the server. You fill in what each function does.
+- The **servicer**, for the server. You fill in what each function does. ("Servicer" is the name in Python. Other languages use other names.)
 
 So a Python client can call a server written in Go. Both were made from the same form.
 
@@ -252,7 +252,7 @@ You can't tell. Failed gRPC calls also say HTTP 200. Check the gRPC status code.
 </details>
 
 ## Remember
-- gRPC makes a function on another machine look like a local one.
+- gRPC is an RPC framework. It makes a function on another machine look like a local one.
 - The `.proto` file is the shared form. Numbers travel, names don't.
 - Always set a deadline, and read the gRPC status code, not the HTTP one.
 
@@ -329,7 +329,7 @@ Unary calls and, in one of its modes, server streaming. Client streaming and bid
 <details>
 <summary>RPC is older than gRPC</summary>
 
-RPC is a family, not one protocol. [ONC RPC](https://www.rfc-editor.org/rfc/rfc5531) (Open Network Computing RPC) and JSON-RPC are other members.
+RPC is a [model](https://www.rfc-editor.org/rfc/rfc5531), not one product: call a function on another machine and wait for the answer. gRPC is a framework for it. ONC RPC (Open Network Computing RPC) and JSON-RPC are protocols for it.
 
 </details>
 

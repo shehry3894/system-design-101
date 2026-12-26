@@ -12,7 +12,7 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 <The whole concept in one short example, analogy or picture. A reader who stops here should still have the main point.>
 
 ## <Part or step 1: say it in plain words (technical name in brackets)>
-<One new idea per section. Show an example first, then name the term in **bold**. At most about 3 new terms per section. Add a small Mermaid diagram if the idea is visual.>
+<One new idea per section. Show an example first, then name the term in **bold**. Use the exact word engineers use (style, protocol, framework, platform...), checked in its official source. If a label is our own, say so. At most about 3 new terms per section. Add a small Mermaid diagram if the idea is visual.>
 
 ## Try it
 <Optional. At most 3 commands, with their real output. Fold long code in <details>.>

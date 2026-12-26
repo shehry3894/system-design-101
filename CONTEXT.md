@@ -1,6 +1,6 @@
 # System Design 101: glossary
 
-One short definition per term. Each term links to the page or example that teaches it. When two words mean the same thing, we use one and list the other under _Avoid_.
+One short definition per term. Each term links to the page or example that teaches it. When two words mean the same thing, we use one. _Also called_ lists other words that engineers use for it. _Avoid_ lists words that are wrong or too vague.
 
 ## Concurrency
 
@@ -95,45 +95,63 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 **Idempotency key**: A unique value a client sends with a POST, so the server runs it once even if the client retries.
 
 **Gateway**: A server in front of the real servers that forwards requests to them. Load balancing is one of its jobs.
-_Avoid_: Reverse proxy (same thing; we say gateway)
+_Also called_: Reverse proxy (the general word), load balancer (when its main job is to spread requests), API gateway (when it also does API jobs, such as checking logins)
 
 ## Communication styles
 
 Taught in [Communication styles](docs/concepts/communication/00-overview.md), [API styles](docs/concepts/communication/01-api-styles.md), [REST](docs/concepts/communication/02-rest.md) and [gRPC](docs/concepts/communication/03-grpc.md). Sources: [hub research note](docs/research/communication-styles.md), [API styles research note](docs/research/api-styles.md).
 
-**Communication style**: How two programs exchange messages. This repo uses three groups, also called patterns: request-response, server push and messaging. A technology such as Apache Kafka is not a pattern; it is one way to do messaging.
-_Avoid_: API style (that is one group only), protocol (HTTP, MQTT and so on are protocols)
+**Communication pattern**: A way for programs to exchange messages. This repo uses three: request-response, server push and messaging. Kafka, gRPC and REST are not patterns.
+_Also called_: Communication style
 
 **Request-response**: The caller sends a request and waits for the answer.
-_Avoid_: RPI, Remote Procedure Invocation, request/reply (other names for the same group)
+_Also called_: Synchronous communication, request/reply, Remote Procedure Invocation (RPI)
 
-**Server push**: The server sends a message to a client the moment something happens, without a new request. This group name is ours; the sources don't name one.
+**Server push**: The server sends a message to a client the moment something happens, without a new request.
+_Also called_: Push technology
 
 **Messaging**: Programs send messages through a channel, usually a broker, and the sender doesn't wait for the receiver.
-_Avoid_: Async messaging (same thing)
+_Also called_: Asynchronous messaging, asynchronous communication
 
-**Broker**: The program in the middle of messaging. It holds messages until a receiver takes them. Examples: Apache Kafka, RabbitMQ.
+**Message broker**: The program in the middle of messaging. It holds messages until a receiver takes them. Example: RabbitMQ.
 
-**API** (Application Programming Interface): The list of things a program lets other programs ask for.
+**Producer** and **consumer**: The program that sends a message, and the program that receives it.
+_Also called_: Publisher and subscriber
+
+**Publish/subscribe** (pub/sub): A messaging pattern where every subscriber gets its own copy of a message.
+
+**Apache Kafka**: An event streaming platform. It stores streams of events and delivers them to many consumers. Its storage servers are called brokers.
+_Avoid_: Calling Kafka a pattern or a protocol
+
+**WebSocket**: A protocol for a two-way connection. Both sides can send at any time.
+
+**SSE** (Server-Sent Events): A web standard, part of the HTML standard, for a one-way stream from a server to a browser.
+
+**Webhook**: An HTTP callback. One service calls another's URL when something happens.
+
+**API** (Application Programming Interface): The way one program lets others use it: the requests it accepts and the answers it gives.
+
+**Endpoint**: A URL that accepts API requests. In REST, people often mean a method plus a path, such as `GET /orders/1`.
 
 **API style**: One way to shape request-response calls, such as REST, gRPC or GraphQL.
-_Avoid_: API protocol, API architecture
+_Avoid_: Calling all of them architectural styles. Only REST is one. gRPC is a framework, and GraphQL is a query language with a runtime.
 
 **HTTP API**: Any API whose messages travel over HTTP. It is an umbrella term, not one of the options.
 
-**REST** (Representational State Transfer): An architectural style for APIs over HTTP, built on resources and standard methods. In this repo, "REST" also covers JSON-over-HTTP APIs that skip links in responses, as most do.
-_Avoid_: RESTful (same thing)
+**REST** (Representational State Transfer): An architectural style: a set of design rules, built on resources and standard methods. In this repo, "REST" also covers JSON-over-HTTP APIs that skip links in responses, as most do.
+_Also called_: An API that follows REST is a RESTful API
+_Avoid_: Calling REST a protocol or a framework
 
-**RPC** (Remote Procedure Call): Calling a function in another process as if it were local. The caller waits for the reply. gRPC, JSON-RPC, XML-RPC and MCP are RPC protocols.
+**RPC** (Remote Procedure Call): A model: calling a function on another machine as if it were local. The caller waits for the reply. gRPC is a framework for it. JSON-RPC and XML-RPC are protocols for it.
 
 **MCP** (Model Context Protocol): An open protocol that connects AI apps to tools and data. Its messages are JSON-RPC 2.0.
 
-**gRPC**: An RPC framework that runs over HTTP/2 and uses Protobuf by default. The name stands for "gRPC Remote Procedure Calls".
+**gRPC**: An open source RPC framework that runs over HTTP/2 and uses Protobuf by default. The name stands for "gRPC Remote Procedure Calls".
 
 **Protobuf** (Protocol Buffers): A binary format that sends field numbers instead of field names. [Example](examples/communication/request_payload_size.py)
 _Avoid_: Proto (when you mean the format, not the `.proto` file)
 
-**GraphQL**: A query language and execution engine. The client names the fields it wants, at one endpoint.
+**GraphQL**: A query language for APIs, and the runtime that executes the queries. The client names the fields it wants, at one endpoint.
 
 **JSON** (JavaScript Object Notation): A text format of names and values, such as `{"id": 42}`.
 
@@ -151,12 +169,12 @@ _Avoid_: Proto (when you mean the format, not the `.proto` file)
 
 **Health check**: A request that asks whether a service can serve traffic. gRPC has a standard health service; HTTP has no standard one.
 
-**HATEOAS** (Hypermedia as the Engine of Application State): Fielding's rule that each REST response links to what the client can do next, so the client needs only the first URL. Most APIs called REST skip it.
+**HATEOAS** (Hypermedia as the Engine of Application State): Level 3 of the Richardson Maturity Model. Fielding's rule that each REST response links to what the client can do next, so the client needs only the first URL. Most APIs called REST skip it.
 
 **Resource**: Anything that can be named, such as an order. In REST, each resource has a URI.
 
 **URI** (Uniform Resource Identifier): The name of a resource, e.g. `/orders/1`.
-_Avoid_: URL, endpoint (when you mean the resource's name)
+_Also called_: URL (Uniform Resource Locator), the everyday word
 
 **Representation**: The bytes a server sends to show a resource's state, in a media type such as JSON.
 
@@ -170,7 +188,7 @@ _Avoid_: URL, endpoint (when you mean the resource's name)
 
 **ETag** (entity tag): A label for one version of a resource. The client sends it back in `If-None-Match`, and gets 304 if nothing changed.
 
-**OpenAPI**: A standard format that describes an HTTP API. FastAPI generates it at `/openapi.json`.
+**OpenAPI Specification**: A specification for describing an HTTP API. FastAPI generates it at `/openapi.json`.
 
 **Stub**: The client-side object generated from a `.proto` file. Calling its methods makes gRPC calls.
 

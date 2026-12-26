@@ -35,7 +35,7 @@ If you remember only this picture, you have the main point. The rest of the page
 
 Computers find each other by number, not by name. That number is an **IP address** (Internet Protocol address), such as `142.250.75.46`.
 
-**DNS** (Domain Name System) turns a name into its IP address. Your computer doesn't search by itself. It asks a helper called a **resolver**, and the resolver asks around:
+**DNS** (Domain Name System) turns a name into its IP address. Your computer doesn't search by itself. It asks a helper called a **DNS resolver**, and the resolver asks around:
 
 ```mermaid
 sequenceDiagram
@@ -109,6 +109,8 @@ HTTP sent over TLS is called **HTTPS**. That is the `https://` in the address ba
 ### Who receives it?
 
 Usually not the server that builds the page. The request reaches a **gateway** first: a front door that passes each request to one of many servers behind it. Spreading requests this way is called **load balancing**.
+
+At work you will hear three names for this front door: **reverse proxy** (the general word), **load balancer** (when its main job is to spread requests) and **API gateway** (when it also does jobs for an API, such as checking logins). API means Application Programming Interface.
 
 In real life, a host at a busy restaurant greets every guest and sends each one to a free table.
 

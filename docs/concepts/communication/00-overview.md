@@ -1,23 +1,20 @@
 ---
 title: "Communication styles: request-response, server push, messaging"
 prerequisites: [How a request travels]
-grounds: [communication style, request-response, server push, messaging, broker]
+grounds: [communication pattern, request-response, synchronous, server push, messaging, asynchronous, broker, producer, consumer, publish/subscribe]
 ---
 
 # Communication styles: request-response, server push, messaging
 
-An app is made of programs that talk to each other. Your phone talks to a server. That server talks to other servers. There are three basic ways to do it, and this page explains each one.
+An app is made of programs that talk to each other. Your phone talks to a server. That server talks to other servers. This page explains three basic ways to do it.
 
 ## The big idea
 
-Two words are easy to mix up:
+A **communication pattern** is a *way* for programs to talk, such as "leave a message and carry on". (Some sources say "communication style". It means the same.)
 
-- A **pattern** is a *way* to talk. Example: "leave a message and carry on".
-- A **technology** is something you *use* to talk that way. Example: Apache Kafka.
+A pattern is not something you install. Kafka and gRPC are software that you *use* to follow a pattern. In real life, leaving a message for someone is a way to talk; a sticky note or voicemail is what you use to do it.
 
-In real life, leaving a message for someone is a *way* to talk. A sticky note or voicemail is what you *use* to do it. In the same way, messaging is a pattern, and Kafka is one technology for it.
-
-There are many technologies, but only **three basic patterns**. Learn the patterns first. When you meet a new technology, you only need to ask: "Which pattern is it for?"
+There are many names to learn, but this page needs only **three communication patterns**. Learn them first.
 
 Here are the three patterns in a restaurant:
 
@@ -43,9 +40,10 @@ sequenceDiagram
 ```
 
 - The **client** is the program that asks. The **server** is the program that answers.
+- Engineers also call this **synchronous communication**, because the caller waits.
 - **Good:** simple. You ask, and you get the answer.
 - **Cost:** both programs must be running at the same time.
-- **Technologies for it:** REST (Representational State Transfer), gRPC ("gRPC Remote Procedure Calls"), GraphQL.
+- **What people use:** REST (Representational State Transfer), gRPC ("gRPC Remote Procedure Calls"), GraphQL.
 
 ### 2. Server push: the server speaks first
 
@@ -64,7 +62,7 @@ sequenceDiagram
 - The client signs up once. After that, the server sends news when it happens.
 - **Good:** the client doesn't need to keep asking "Is it ready yet?"
 - **Cost:** the server must know whom to tell, and how to reach them.
-- **Technologies for it:** SSE (Server-Sent Events), webhooks, WebSocket.
+- **What people use:** SSE (Server-Sent Events), webhooks, WebSocket.
 
 ### 3. Messaging: leave a note
 
@@ -82,11 +80,29 @@ sequenceDiagram
     Note over R: Works on it when ready
 ```
 
-- A **broker** sits in the middle and holds the messages. In the restaurant, it is the rail where the order tickets hang.
+- A **message broker** sits in the middle and holds the messages. In the restaurant, it is the rail where the order tickets hang.
+- Engineers call the sender the **producer** (or publisher) and the receiver the **consumer** (or subscriber).
+- This is **asynchronous communication**, because the sender does not wait.
 - **Good:** the sender doesn't wait. If the receiver is down for a while, the message waits for it.
 - **Cost:** the broker is one more system to run, and it must almost never fail.
-- **Technologies for it:** Apache Kafka, RabbitMQ.
-- **Kafka is a little different:** a cook takes a ticket, and it is gone. Kafka [keeps each message](https://kafka.apache.org/intro) for a set time, even after someone reads it. So many programs can read the same one.
+- **What people use:** RabbitMQ (a message broker) and Apache Kafka (an event streaming platform).
+- **One message, many consumers?** That is called **publish/subscribe** (pub/sub). In Kafka, a message is not removed when someone reads it. It is [kept for a set time](https://kafka.apache.org/intro), so many programs can read the same one.
+
+## Use the exact word
+
+These names are not all the same kind of thing. Engineers notice when someone mixes them up, so learn the right word with each name. (An **API**, Application Programming Interface, is the way one program lets others use it.)
+
+| Name | It is | It is not |
+|---|---|---|
+| **REST** | An architectural style: a set of design rules | A protocol, or software you install |
+| **gRPC** | An RPC (Remote Procedure Call) framework: software you install | An architectural style |
+| **GraphQL** | A query language for APIs, and the runtime that executes it | A database |
+| **WebSocket** | A protocol: agreed rules for exchanging messages | A framework |
+| **Webhook** | An HTTP (Hypertext Transfer Protocol) callback: one service calls another when something happens | A protocol of its own |
+| **RabbitMQ** | A message broker | A pattern |
+| **Apache Kafka** | An event streaming platform | A pattern |
+
+A quick way to say it: "We use the *messaging pattern*, with *Kafka* as our event streaming platform."
 
 ## Which one do I need?
 
@@ -144,7 +160,7 @@ Which pattern fits? Decide first, then open the answer.
 - **Request-response:** ask and wait.
 - **Server push:** the server speaks first.
 - **Messaging:** leave a message with a broker, and carry on.
-- These are patterns. REST, WebSocket and Kafka are technologies that use them.
+- These three are communication patterns. REST is an architectural style, gRPC is a framework, and Kafka is an event streaming platform.
 
 **Next:** [API styles](01-api-styles.md): the three popular ways to do request-response. Pages on server push and messaging are coming.
 
@@ -153,44 +169,46 @@ Which pattern fits? Decide first, then open the answer.
 You don't need this part on a first read. Come back when you meet one of these names.
 
 <details>
-<summary>15 common names, and the pattern each one is for</summary>
+<summary>15 common names: what each one is, and its pattern</summary>
+
+The middle column uses the words of the official source, where there is one.
 
 **Request-response**
 
-| Name | What it is |
-|---|---|
-| GraphQL | A query language for APIs (Application Programming Interfaces) |
-| gRPC | An RPC framework |
-| MCP (Model Context Protocol) | An open protocol that connects AI (artificial intelligence) apps to tools and data |
-| REST | An architectural style |
-| RPC (Remote Procedure Call) | A family of protocols: calling a function on another machine |
-| SOAP (no longer an acronym) | A protocol for exchanging structured information |
+| Name | It is | In short |
+|---|---|---|
+| REST | An [architectural style](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) | Rules for designing an API (Application Programming Interface). An API that follows them is called *RESTful*. |
+| gRPC | An [RPC framework](https://grpc.io/) | You install it, and it generates code and makes the calls |
+| GraphQL | A [query language](https://spec.graphql.org/September2026/) and the runtime that executes it | The client lists the fields it wants |
+| RPC (Remote Procedure Call) | A [model](https://www.rfc-editor.org/rfc/rfc5531) for calling a function on another machine | gRPC is a framework for it; JSON-RPC is a protocol for it |
+| SOAP (no longer an acronym) | A [protocol](https://www.w3.org/TR/soap12-part1/) for exchanging structured information | Messages in XML (Extensible Markup Language) |
+| MCP (Model Context Protocol) | An [open protocol](https://modelcontextprotocol.io/specification/latest) | Connects AI (artificial intelligence) apps to tools and data |
 
 **Server push**
 
-| Name | What it is |
-|---|---|
-| SSE | A simple one-way stream from a server to a browser |
-| Webhooks | HTTP (Hypertext Transfer Protocol) calls that one service makes to another when something happens |
-| WebRTC (Real-Time Communication in Browsers) | Direct audio, video and data between two browsers or devices. This is peer-to-peer: a server only helps to set up the call. |
-| WebSocket | A two-way connection. Both sides can send at any time. |
+| Name | It is | In short |
+|---|---|---|
+| WebSocket | A [protocol](https://www.rfc-editor.org/rfc/rfc6455) | A two-way connection. Both sides can send at any time. Browsers offer it through the *WebSocket API*. |
+| SSE (Server-Sent Events) | A web standard, [part of the HTML standard](https://html.spec.whatwg.org/multipage/server-sent-events.html) | A one-way stream from a server to a browser |
+| Webhook | An HTTP callback | One service calls another's URL (web address) when something happens. HTTP is the Hypertext Transfer Protocol. |
+| WebRTC (Web Real-Time Communication) | A [set of APIs and protocols](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API) | Direct audio, video and data between two browsers or devices (*peer-to-peer*). A server only helps to set up the call. |
 
 **Messaging**
 
-| Name | What it is |
-|---|---|
-| AMQP (Advanced Message Queuing Protocol) | A binary protocol for business messaging |
-| Apache Kafka | A platform that stores and delivers streams of events |
-| Event-driven architecture | A way to design a system: some programs announce events, others react |
-| MQTT (Message Queuing Telemetry Transport) | A lightweight publish/subscribe protocol. It suits small devices. |
+| Name | It is | In short |
+|---|---|---|
+| Apache Kafka | An [event streaming platform](https://kafka.apache.org/intro) | Stores and delivers streams of events. Its storage servers are called *brokers*. |
+| MQTT (Message Queuing Telemetry Transport) | A [publish/subscribe messaging protocol](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) | Lightweight; it suits small devices |
+| AMQP (Advanced Message Queuing Protocol) | A [messaging protocol](https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html) | RabbitMQ, a message broker, supports it |
+| Event-driven architecture | An [architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven) (some say *architecture pattern*) | Some programs announce events, and others react |
 
 **Not a way to talk**
 
-| Name | What it is |
-|---|---|
-| AsyncAPI | A format for *describing* message-driven APIs |
+| Name | It is | In short |
+|---|---|---|
+| AsyncAPI | A [specification](https://www.asyncapi.com/docs/reference/specification/latest) | *Describes* message-driven APIs, so that people and tools can read them |
 
-The [research note, §7](../../research/communication-styles.md#7-classification-of-the-15-derived-from-15) cites each row.
+The [research note, §8](../../research/communication-styles.md#8-the-exact-industry-word-for-each-name-2026-12-26) has the source of each word.
 
 </details>
 
@@ -207,8 +225,9 @@ The [research note, §7](../../research/communication-styles.md#7-classification
 <details>
 <summary>Where these group names come from</summary>
 
-- [microservices.io](https://microservices.io/patterns/communication-style/rpi.html) uses the term "communication style". It calls request-response Remote Procedure Invocation (RPI).
-- "Server push" as a group name is ours. So are the three questions in the flowchart.
+- [AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-integrating-microservices/communication-patterns.html) (Amazon Web Services) says "communication patterns", and names two: synchronous and asynchronous.
+- [Microsoft](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/communication-in-microservice-architecture) and [microservices.io](https://microservices.io/patterns/communication-style/rpi.html) say "communication style". microservices.io lists Messaging as a pattern, and calls request-response Remote Procedure Invocation (RPI).
+- "Server push" is a common web term, also called push technology. Putting it next to the other two as a third group is our choice. So are the three questions in the flowchart.
 
 </details>
 
@@ -226,6 +245,7 @@ The [research note, §7](../../research/communication-styles.md#7-classification
 - [W3C WebRTC](https://www.w3.org/TR/webrtc/), [RFC 9429: JSEP](https://www.rfc-editor.org/rfc/rfc9429), [RFC 8656: TURN](https://www.rfc-editor.org/rfc/rfc8656)
 - [Azure: Event-driven architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven)
 - [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html), [AMQP 1.0](https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html), [RabbitMQ: Protocols](https://www.rabbitmq.com/docs/protocols), [Apache Kafka: Introduction](https://kafka.apache.org/intro)
+- [AWS: Communication patterns](https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-integrating-microservices/communication-patterns.html), [Microsoft: Communication in a microservice architecture](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/communication-in-microservice-architecture), [MDN: WebRTC API](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API), [RabbitMQ](https://www.rabbitmq.com/)
 - [AsyncAPI 3.1.0](https://www.asyncapi.com/docs/reference/specification/latest)
 - Full research note: [communication-styles.md](../../research/communication-styles.md)
 
