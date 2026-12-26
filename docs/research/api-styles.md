@@ -1207,6 +1207,15 @@ The owner asked which other headers are useful, after `Location`, and asked for 
   - **Tracing.** W3C Trace Context is a W3C Recommendation (23 November 2021). `traceparent` "identifies the incoming request in a tracing system" and has four fields: version, trace-id, parent-id, trace-flags, e.g. `traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01`. The trace-id (16 bytes) identifies the whole distributed trace; the parent-id (8 bytes) is "the ID of this request as known by the caller", the span-id in some systems. [W3C Trace Context §2, §3.2, §3.2.2.3, §3.2.2.4]
   - **Idempotency-Key.** An IETF Internet-Draft (draft-ietf-httpapi-idempotency-key-header-09, a working-group document, not an RFC). It can "make non-idempotent HTTP methods such as POST or PATCH fault-tolerant". A retry after the first request completed gets a response "consistent with the request being completed"; a retry while the first is still running gets a conflict (409); reusing a key with a different payload gets 422. Example `Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"`. [Idempotency-Key draft-09 Abstract, §2.6, §2.7] Stripe was not checked here.
 
+## 14. Facts added in the easy-reading rewrite (2026-12-26)
+
+- **Idempotent means same effect, not same answer.** "The intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request." Repeating has "the same intended effect, even if the original request succeeded, though the response might differ". [RFC 9110 §9.2.2, HTTP Working Group copy on GitHub] Measured with `rest_orders.py`: the first `DELETE /orders/1` returns 204, the second 404.
+- **Nouns and verbs.** An API is modelled as resources ("nouns"), and a small number of standard methods ("verbs") act on them. [Google AIP-121]
+- **Order 42 on the wire.** Measured: Protobuf `Order{id: 42, total_cents: 1050}` is `08 2a 10 9a 08` (5 bytes); FastAPI's JSON body for the same order is 28 bytes.
+- **GraphQL returns only the named field.** Measured with Strawberry 0.350.0: `{ order(id: 42) { totalCents } }` returns `{"data":{"order":{"totalCents":1050}}}`.
+- **The OpenTelemetry problem in §13 no longer appears.** On 2026-12-26 a fresh `pip install "fastapi[standard]"` got FastAPI 0.168.5 with `opentelemetry-api` 1.46.2, and every page example ran without a pin.
+- **HTTP numbers beside gRPC codes** on the gRPC page come from code.proto (§9.1), re-read on 2026-12-26.
+
 ## Open questions
 
 - **Size and speed ratios.** No primary source gives numbers for JSON vs Protobuf size or REST vs gRPC speed. Our scripts measure size (`request_payload_size.py`) and encode/decode time (`request_encode_speed.py`, §12) for our own message. Full-call speed was measured on localhost in Python (§12.1); a real network and other languages are not.

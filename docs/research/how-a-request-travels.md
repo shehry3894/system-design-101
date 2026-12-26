@@ -243,7 +243,7 @@ Status codes [RFC 9110 §15]:
 - **Which DNS record types the browser asks for** (A, AAAA, HTTPS/SVCB). Not researched. RFC 9460 would be the source for HTTPS records.
 - **Browser and OS caches before the stub resolver.** RFC 1034 §5.3.3 says check "local information" first, but browser-specific DNS caches are not in any RFC read here.
 - **IPv6.** This note covers IPv4 private addresses and NAT only. IPv6 (RFC 4291, RFC 8200) is not covered.
-- **HTTP/2 and HTTP/3.** curl negotiated HTTP/2 via ALPN. On 2026-11-23, RFC 7301's abstract and RFC 9113 §3.1 and §8.3.1 were read (see Try it); the rest of HTTP/2 and QUIC/HTTP/3 (RFC 9000, RFC 9114) were not. With HTTP/3, stages 4 and 5 merge (QUIC runs over UDP), which is not verified here.
+- **HTTP/2 and HTTP/3.** curl negotiated HTTP/2 via ALPN. On 2026-11-23, RFC 7301's abstract and RFC 9113 §3.1 and §8.3.1 were read (see Try it); the rest of HTTP/2 and QUIC/HTTP/3 (RFC 9000, RFC 9114) were not. Update 2026-12-26: RFC 9114 was read (the HTTP Working Group's copy on GitHub). HTTP/3 is "a mapping of HTTP semantics over the QUIC transport protocol", and QUIC "incorporates TLS 1.3 at the transport layer" [RFC 9114 §1.2], so stages 4 and 5 merge. RFC 9000 (QUIC itself) was not read.
 - **SNI.** `server_name` is defined in RFC 6066 §3, which was not read. Only RFC 8446 §4.4.2.2 was read.
 - **Root server count.** IANA lists 13 named authorities backed by "hundreds of servers". The anycast mechanism behind that was not researched.
 - **Cloudflare cross-check.** https://www.cloudflare.com/learning/dns/what-is-dns/ returned HTTP 403 to the fetch tool. No vendor cross-check was done.
@@ -262,6 +262,7 @@ Status codes [RFC 9110 §15]:
 - RFC 9110, HTTP Semantics: https://www.rfc-editor.org/rfc/rfc9110.txt
 - RFC 9112, HTTP/1.1: https://www.rfc-editor.org/rfc/rfc9112.txt
 - RFC 9113, HTTP/2: https://www.rfc-editor.org/rfc/rfc9113.txt
+- RFC 9114, HTTP/3: https://www.rfc-editor.org/rfc/rfc9114.txt (read from https://github.com/httpwg/httpwg.github.io)
 - RFC 9293, TCP: https://www.rfc-editor.org/rfc/rfc9293.txt
 - RFC 9499, DNS Terminology: https://www.rfc-editor.org/rfc/rfc9499.txt
 - ICANN, Information for Domain Name Registrants: https://www.icann.org/registrants

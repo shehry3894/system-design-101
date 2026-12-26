@@ -6,124 +6,154 @@ grounds: [resource, URI, representation, safe method, idempotent method, status 
 
 # REST
 
-## The problem
-Many clients, built by different teams, need to read and change the same data over HTTP (Hypertext Transfer Protocol).
-REST (Representational State Transfer) gives such an API (Application Programming Interface) one uniform interface that every client already knows.
-- **In real life:** a menu where every dish has its own number. You name the dish and what to do with it (order it, cancel it). You can pick options the menu lists, like query parameters, but the kitchen decides how to plate it.
+REST (Representational State Transfer) is a common way to build an API (Application Programming Interface). It reuses what the web already has: addresses, and a few standard verbs.
 
-For REST next to GraphQL and gRPC, see [API styles](01-api-styles.md).
+## The big idea
 
-## The picture
+Every REST call is a short sentence: **a verb and a thing**.
+
+```text
+GET     /orders/1     Show me order 1
+DELETE  /orders/1     Remove order 1
+```
+
+The server replies with **a number and, usually, some data**:
+
+```text
+200   {"id":1,"total_cents":1050}     Fine, here it is
+404   {"detail":"Order not found"}    There is no such order
+```
+
+- **In real life:** a menu where every dish has a number. You say the number and what you want to do with it. The kitchen decides how the plate looks.
+
+A REST call has four parts: the thing, the verb, the number, and notes on the side. Here they are, one by one.
+
+## Part 1: The thing (resource)
+
+Anything you can name is a **resource**: an order, a customer, a menu. Each one has its own address:
+
+```text
+/orders          all orders
+/orders/1        order 1
+```
+
+The formal word for this address is **URI** (Uniform Resource Identifier).
+
+Use nouns in the address, not verbs. Write `/orders/1`, not `/getOrder?id=1`. [Google's API guide](https://google.aip.dev/121) puts it the same way: resources are nouns, methods are verbs.
+
+## Part 2: The verb (method)
+
+HTTP (Hypertext Transfer Protocol) gives you a small set of verbs, called **methods**:
+
+| Method | Says | Example |
+|---|---|---|
+| `GET` | Show me this | `GET /orders/1` |
+| `POST` | Process this, e.g. create a new one | `POST /orders` |
+| `PUT` | Create or replace the whole thing | `PUT /orders/1` |
+| `PATCH` | Change part of it | `PATCH /orders/1` |
+| `DELETE` | Remove it | `DELETE /orders/1` |
+
+### Can I send it twice?
+
+You press "Place order", and the connection drops. Did the order go through? You don't know. Is it safe to try again?
+
+- `POST` twice may create **two orders**. Not safe to repeat.
+- `DELETE` twice leaves the order just as gone as once. Safe to repeat.
+
+A method that has the same effect once or many times is called **idempotent**. In real life, pressing a lift button five times calls the lift once. Ordering pizza five times brings five pizzas.
+
+| Method | Only reads (**safe**) | Can be repeated (**idempotent**) |
+|---|---|---|
+| `GET` | Yes | Yes |
+| `PUT` | No | Yes |
+| `DELETE` | No | Yes |
+| `POST` | No | No |
+| `PATCH` | No | No |
+
+The *effect* is the same, but the answer may differ. In our example app, the first `DELETE` answers 204 and the second answers 404.
+
+## Part 3: The number (status code)
+
+The first digit tells you most of the story:
+
+| Starts with | Means | Common examples |
+|---|---|---|
+| **2** | It worked | 200 OK, 201 Created, 204 No Content (it worked, nothing to send) |
+| **3** | Look elsewhere, or use your copy | 301 Moved Permanently, 304 Not Modified |
+| **4** | **You** made a mistake | 400 Bad Request, 401 Unauthorized (log in first), 404 Not Found, 422 Unprocessable Content (FastAPI's answer to invalid input) |
+| **5** | The **server** has a problem | 500 Internal Server Error |
+
+If you meet a number you don't know, use its first digit. A client treats an unknown 4xx code like 400.
+
+## Part 4: The notes on the side (headers)
+
+A **header** is a `Name: value` line that travels with the message. It is like the label on a parcel: you can read it without opening the box.
+
+Learn these four first:
+
+| Header | Sent by | Says |
+|---|---|---|
+| `Content-Type: application/json` | Both | "The body is JSON" (JavaScript Object Notation) |
+| `Authorization: Bearer <token>` | Client | "This is who I am" |
+| `Location: /orders/1` | Server | "Your new order is here" |
+| `Cache-Control: max-age=60` | Both | "You may reuse this for 60 seconds" |
+
+There are more in [All the headers](#all-the-headers), when you need them.
+
+## The whole life of an order
+
+Now all four parts together:
 
 ```mermaid
 sequenceDiagram
     accTitle: The life of one order over REST
-    accDescr: The client creates order 1 with POST and gets 201 Created with the new order's address. It reads the order with GET and gets 200 with an ETag (entity tag). It asks again with If-None-Match and gets 304 Not Modified, with no body. It deletes the order and gets 204. A last GET gets 404.
+    accDescr: The client creates an order with POST and gets 201 with the new address. It reads the order with GET and gets 200. It deletes the order and gets 204. A last GET gets 404.
 
     participant C as Client
     participant S as Server
     C->>S: POST /orders (total 1050 cents)
-    S-->>C: 201 Created, Location /orders/1
+    S-->>C: 201 Created, Location: /orders/1
     C->>S: GET /orders/1
-    S-->>C: 200 OK, ETag (entity tag) "v1", the order
-    C->>S: GET /orders/1, If-None-Match "v1"
-    S-->>C: 304 Not Modified, no body
+    S-->>C: 200 OK, the order
     C->>S: DELETE /orders/1
     S-->>C: 204 No Content
     C->>S: GET /orders/1
     S-->>C: 404 Not Found
 ```
 
-## How it works
-1. **Resources.** Anything that can be named is a resource, such as order 1. A URI (Uniform Resource Identifier) like `http://localhost:8000/orders/1` identifies it; `/orders/1` is its path.
-2. **Representations.** The server sends a representation: bytes that show the resource's state, in a media type such as JSON (JavaScript Object Notation). REST does not require JSON; a web page or an image works too.
-3. **Methods.** The method says what to do with the resource. A safe method only reads. An idempotent method has the same effect sent once or twice, so a client can repeat it after a dropped connection.
+## Two ideas that help REST grow
 
-| Method | What it asks | Safe | Idempotent |
-|---|---|---|---|
-| GET | Send me the resource | Yes | Yes |
-| POST | Process this, e.g. create a new order | No | No |
-| PUT | Create or replace the whole resource | No | Yes |
-| PATCH | Change part of it | No | No |
-| DELETE | Remove it | No | Yes |
+### The server keeps no memory of you (stateless)
 
-4. **Status codes.** The first digit gives the class: 2xx success, 3xx redirection, 4xx client error, 5xx server error. A client that meets an unknown code treats it as the class's x00 code.
-   - Success: 200 OK, 201 Created (a `Location` header can name the new resource), 204 No Content.
-   - Caching: 304 Not Modified.
-   - Client errors: 400 Bad Request, 401 Unauthorized (with a `WWW-Authenticate` header), 404 Not Found, 422 Unprocessable Content. FastAPI answers 422 when input fails validation.
-   - Server error: 500 Internal Server Error.
-5. **Stateless.** Each request carries everything the server needs, credentials included, such as `Authorization: Bearer <token>`. The server keeps no session between requests. That helps scaling, but repeats data in every request.
-6. **Caching.** A GET response can be stored and reused. `Cache-Control: max-age=60` keeps it fresh for 60 seconds. An `ETag` (entity tag) labels its version; the client sends that label back in `If-None-Match`, and if nothing changed the server answers 304 with no body.
-7. **Contract.** REST itself has no contract file. FastAPI generates an OpenAPI description at `/openapi.json` and an interactive page at `/docs`, and client code can be generated from it.
-8. **Changing the API.** No standard says how to version. [Google](https://google.aip.dev/185) puts `v1` in the path; [Azure](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) uses `?api-version=`. FastAPI marks an old route with `deprecated=True`, and `/docs` shows it as deprecated.
-9. **Push.** REST is pull: the client asks each time. For server push over plain HTTP there is SSE (Server-Sent Events), which FastAPI has built in.
-10. **Strict REST.** Roy Fielding, who defined REST, says [a REST API must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven): clients follow links in responses instead of building URIs themselves. Most APIs called REST skip the links, and so does our example. [Strict REST vs everyday REST](#strict-rest-vs-everyday-rest) compares the two.
+Every request carries everything the server needs, including who you are. The server does not remember your last request.
 
-### Headers
-Every request and response carries headers: `Name: value` lines before the body. They say how to read the body and how to handle the message. Names are not case-sensitive, so `Location` and `location` are the same header. HTTP/2 always sends them in lowercase.
-- **In real life:** the label on a parcel. Couriers and caches read the label without opening the box.
+- **Good:** any server can answer any request, so you can add more servers easily.
+- **Cost:** the same details are sent again and again.
 
-| Header | Sent by | What it does | Example |
-|---|---|---|---|
-| `Content-Type` | Both | The body's format | `Content-Type: application/json` |
-| `Accept` | Client | The formats the client wants back | `Accept: application/json` |
-| `Authorization` | Client | Who is calling, e.g. with a bearer token | `Authorization: Bearer <token>` |
-| `WWW-Authenticate` | Server | How to log in. Required with 401. | `WWW-Authenticate: Bearer` |
-| `Location` | Server | Where the new resource is, with 201 | `Location: /orders/1` |
-| `Cache-Control` | Both | How long a response may be reused, or `no-store` to never store it | `Cache-Control: max-age=60` |
-| `ETag` | Server | A version label for the response | `ETag: "v1"` |
-| `If-None-Match` | Client | "Send it only if it changed." If not, 304. | `If-None-Match: "v1"` |
-| `If-Match` | Client | "Change it only if it is still this version." If not, 412 Precondition Failed, so no one's update is lost. | `If-Match: "v1"` |
-| `Allow` | Server | The methods this URI supports. Required with 405 Method Not Allowed. | `Allow: GET, PUT, DELETE` |
-| `Retry-After` | Server | Seconds to wait before trying again, with 429 Too Many Requests or 503 Service Unavailable | `Retry-After: 60` |
-| `Accept-Encoding`, `Content-Encoding` | Client, server | The compression the client accepts, and the one the server used | `Content-Encoding: gzip` |
+In real life, it is a help desk where you show your ticket at every visit. Any clerk can help you, because no clerk has to remember you.
 
-Browsers and systems of many services add these:
+### Don't send what hasn't changed (caching)
 
-| Header | Sent by | What it does | Example |
-|---|---|---|---|
-| `Set-Cookie`, `Cookie` | Server, then browser | The server stores a small value (a cookie) in the browser, and the browser sends it back on later requests. `HttpOnly` hides it from scripts; `Secure` sends it only over HTTPS (encrypted HTTP). | `Set-Cookie: session=abc; Secure; HttpOnly` |
-| `Origin` | Browser | The site whose page made the request | `Origin: https://shop.example` |
-| `Access-Control-Allow-Origin` | Server | CORS (Cross-Origin Resource Sharing): which other sites' pages may read this response. The browser enforces it. Before some requests it first asks with an `OPTIONS` request, called a preflight. | `Access-Control-Allow-Origin: https://shop.example` |
-| `Strict-Transport-Security` | Server | HSTS (HTTP Strict Transport Security): "use only HTTPS for this site" for `max-age` seconds. Browsers ignore it over plain HTTP. | `Strict-Transport-Security: max-age=31536000` |
-| `traceparent` | Each service | Carries a trace ID that follows one request across many services, so their logs can be joined. From the W3C (World Wide Web Consortium) [Trace Context](https://www.w3.org/TR/trace-context/) standard. | `traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01` |
-| `Idempotency-Key` | Client | Makes a POST safe to retry: the server runs it once and answers a retry with the same result. A [draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) at the IETF (Internet Engineering Task Force), not yet a standard. | `Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"` |
+The server can give each version of an answer a label, called an **ETag** (entity tag). The client shows the label next time:
 
-To see them, add `-i` to the first curl command in [Try it](#try-it). Creating an order in our app returns:
+```mermaid
+sequenceDiagram
+    accTitle: Saving a download with an ETag
+    accDescr: The client gets an order with the label v1. Next time it asks for the order only if the label is no longer v1. Nothing changed, so the server answers 304 without a body, and the client uses its own copy.
 
-```text
-HTTP/1.1 201 Created
-date: Fri, 04 Dec 2026 17:31:46 GMT
-server: uvicorn
-content-length: 27
-content-type: application/json
-location: /orders/1
-
-{"id":1,"total_cents":1050}
+    participant C as Client
+    participant S as Server
+    C->>S: GET /orders/1
+    S-->>C: 200 OK, ETag: "v1", the order
+    Note over C: Keeps a copy
+    C->>S: GET /orders/1, If-None-Match: "v1"
+    S-->>C: 304 Not Modified, no body
+    Note over C: Uses its copy
 ```
 
-### Strict REST vs everyday REST
-- **Strict REST** (Fielding's): each response links to what the client can do next, so the client only needs the first URL. This rule is called HATEOAS (Hypermedia as the Engine of Application State).
-- **Everyday REST:** resources, methods and status codes, but no links. The client builds URLs from the docs. Microsoft notes that [many published web APIs](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design#web-api-maturity-model) work this way.
-- **In real life:** strict REST is browsing a website: you click links and never type an address. Everyday REST is a list of saved addresses: if the site moves a page, a saved address breaks.
+## Try it
 
-A strict REST response for order 1 might look like this. No standard says how to write the links.
-
-```json
-{"id": 1, "total_cents": 1050,
- "links": {"self": "/orders/1", "payment": "/orders/1/payment"}}
-```
-
-| | Strict REST (links) | Everyday REST (no links) |
-|---|---|---|
-| Pros | The server can change its URLs without breaking clients. Links show what the client can do next, and new links announce new features. | Simpler to build. OpenAPI and its tools support it fully. |
-| Cons | No standard format for links. A link doesn't say which method to use, so clients still need the docs. Clients can still hard-code URLs. | Clients build URLs from the docs, so changing a URL breaks them. Not REST by Fielding's definition. |
-| Use when | Human-facing apps, and public APIs whose URLs may change. [GitHub's REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) adds `*_url` fields so clients don't build URLs. | Service-to-service APIs described in an OpenAPI file. [Zalando's API guidelines](https://opensource.zalando.com/restful-api-guidelines/) require this level. |
-
-Why most APIs skip the links: Zalando's guidelines say links add complexity "without real value" in their setting, where client developers read the API reference anyway. [Martin Fowler](https://martinfowler.com/articles/richardsonMaturityModel.html) explains the same levels with examples.
-
-## In our code
-A FastAPI app that creates, reads, replaces and deletes orders, kept in memory. It sends no `ETag`, so it never answers 304.
+Save this as `rest_orders.py`. It creates, reads, replaces and deletes orders, and keeps them in memory.
 
 <details>
 <summary>Code: <code>rest_orders.py</code></summary>
@@ -163,10 +193,18 @@ async def delete_order(order_id: int):
         raise HTTPException(status_code=404, detail="Order not found")
 ```
 
+It sends no `ETag`, so it never answers 304.
+
 </details>
 
-## Try it
-Install `"fastapi[standard]"` and start the app with `fastapi dev rest_orders.py`. Then create an order, delete it, and read it again:
+Install FastAPI and start the app:
+
+```bash
+pip install "fastapi[standard]"
+fastapi dev rest_orders.py
+```
+
+In a second terminal, create an order, delete it, then look for it. The `-w` part prints the status code.
 
 ```bash
 curl -s -w ' %{http_code}\n' -X POST localhost:8000/orders -H 'Content-Type: application/json' -d '{"total_cents": 1050}'
@@ -182,17 +220,185 @@ Output:
 {"detail":"Order not found"} 404
 ```
 
+You can also open `http://localhost:8000/docs` in a browser and click through the same calls. FastAPI builds that page for you.
+
+## Check yourself
+
+<details>
+<summary>1. You want to change only the delivery address of order 7. Which method and address do you use?</summary>
+
+`PATCH /orders/7`. `PUT` would replace the whole order.
+
+</details>
+
+<details>
+<summary>2. You get a 503, and you have never seen that number. Whose problem is it?</summary>
+
+The server's. It starts with 5.
+
+</details>
+
+<details>
+<summary>3. A <code>PUT</code> request gets no reply. Can the client send it again?</summary>
+
+Yes. `PUT` is idempotent: sending it twice has the same effect as sending it once.
+
+</details>
+
 ## Remember
-- A URI names a resource; the method says what to do with it.
-- GET only reads. GET, PUT and DELETE are idempotent, so a client may repeat them.
-- The status code's first digit tells the client what happened, even for a code it does not know.
+- A REST call is **a verb and a thing**: `GET /orders/1`.
+- The first digit of the status code tells you who has the problem: 4 is you, 5 is the server.
+- `GET`, `PUT` and `DELETE` can be repeated. `POST` and `PATCH` can't, unless you add something extra.
+
+**Next:** [gRPC](03-grpc.md): calling a function on another machine.
+
+## Look it up later
+
+Skip this part on a first read. Come back when you build an API.
+
+### All the headers
+
+Names are not case-sensitive: `Location` and `location` are the same. HTTP/2 always sends them in lowercase.
+
+<details>
+<summary>Describing the message</summary>
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Content-Type` | Both | The body's format | `Content-Type: application/json` |
+| `Accept` | Client | The formats the client wants back | `Accept: application/json` |
+| `Accept-Encoding` | Client | The compression that the client can read | `Accept-Encoding: gzip` |
+| `Content-Encoding` | Server | The compression that the server used | `Content-Encoding: gzip` |
+| `Location` | Server | Where the new resource is, with 201 | `Location: /orders/1` |
+
+</details>
+
+<details>
+<summary>Logging in, and being told "no"</summary>
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Authorization` | Client | Who is calling | `Authorization: Bearer <token>` |
+| `WWW-Authenticate` | Server | How to log in. Required with 401. | `WWW-Authenticate: Bearer` |
+| `Allow` | Server | The methods that this address supports. Required with 405 Method Not Allowed. | `Allow: GET, PUT, DELETE` |
+| `Retry-After` | Server | How many seconds to wait, with 429 Too Many Requests or 503 Service Unavailable | `Retry-After: 60` |
+
+</details>
+
+<details>
+<summary>Caching, and not overwriting each other's work</summary>
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Cache-Control` | Both | How long an answer may be reused. `no-store` means never store it. | `Cache-Control: max-age=60` |
+| `ETag` | Server | A label for this version | `ETag: "v1"` |
+| `If-None-Match` | Client | "Send it only if it changed." If not, the answer is 304. | `If-None-Match: "v1"` |
+| `If-Match` | Client | "Change it only if it is still this version." If not, the answer is 412 Precondition Failed. So two people can't overwrite each other by accident. | `If-Match: "v1"` |
+
+</details>
+
+<details>
+<summary>Browser safety: cookies, CORS and HSTS</summary>
+
+| Header | Sent by | What it does | Example |
+|---|---|---|---|
+| `Set-Cookie` | Server | Stores a small value (a cookie) in the browser. `HttpOnly` hides it from scripts. `Secure` sends it only over HTTPS (encrypted HTTP). | `Set-Cookie: session=abc; Secure; HttpOnly` |
+| `Cookie` | Browser | Sends that value back on later requests | `Cookie: session=abc` |
+| `Origin` | Browser | The website whose page made the request | `Origin: https://shop.example` |
+| `Access-Control-Allow-Origin` | Server | Which other websites may read this answer | `Access-Control-Allow-Origin: https://shop.example` |
+| `Strict-Transport-Security` | Server | "Use only HTTPS for this site", for `max-age` seconds. Browsers ignore it over plain HTTP. | `Strict-Transport-Security: max-age=31536000` |
+
+- `Access-Control-Allow-Origin` belongs to **CORS** (Cross-Origin Resource Sharing). The browser enforces it, not the server. Before some requests, the browser first asks for permission with an `OPTIONS` request, called a preflight.
+- `Strict-Transport-Security` is **HSTS** (HTTP Strict Transport Security).
+
+</details>
+
+<details>
+<summary>Many services: tracing and safe retries</summary>
+
+| Header | Sent by | What it does |
+|---|---|---|
+| `traceparent` | Each service | Carries one ID (identifier) through every service that a request visits, so you can join their logs. It is a [web standard](https://www.w3.org/TR/trace-context/). |
+| `Idempotency-Key` | Client | Makes a `POST` safe to repeat. The server runs it once, and answers a repeat with the same result. It is still a [draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), not a standard. |
+
+```text
+traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+```
+
+</details>
+
+<details>
+<summary>See real headers from our app</summary>
+
+Add `-i` to the first `curl` command. The answer starts with the headers:
+
+```text
+HTTP/1.1 201 Created
+date: Fri, 04 Dec 2026 17:31:46 GMT
+server: uvicorn
+content-length: 27
+content-type: application/json
+location: /orders/1
+
+{"id":1,"total_cents":1050}
+```
+
+</details>
+
+### Strict REST vs everyday REST
+
+Most APIs that are called "REST" skip one rule of the original definition: **links**.
+
+- **Everyday REST:** the client reads the docs and builds the addresses itself. In real life: a list of saved addresses.
+- **Strict REST:** each answer includes links to what you can do next. In real life: browsing a website by clicking.
+
+<details>
+<summary>An example, the trade-offs, and why most APIs skip the links</summary>
+
+A strict REST answer might look like this. No standard says how to write the links.
+
+```json
+{"id": 1, "total_cents": 1050,
+ "links": {"self": "/orders/1", "payment": "/orders/1/payment"}}
+```
+
+| | Strict REST (links) | Everyday REST (no links) |
+|---|---|---|
+| Good | The server can change its addresses without breaking clients. Links show what is possible next. | Simpler to build. Tools such as OpenAPI support it fully. |
+| Watch out | A link doesn't say which method to use, so clients still need the docs. Clients can still write addresses by hand. | If an address changes, clients break. By the original definition, it isn't REST. |
+| Use when | People use the app directly, or it is a public API whose addresses may change. [GitHub's REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) includes links. | Services call each other and share an OpenAPI file. [Zalando's guidelines](https://opensource.zalando.com/restful-api-guidelines/) ask for this kind. |
+
+- **Why skip the links?** Zalando says they add complexity "without real value" in its setting, because its developers read the docs anyway. Microsoft notes that [many published web APIs](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design#web-api-maturity-model) have no links either.
+- **Who set the rule?** Roy Fielding, who defined REST. He says that an API without links ["cannot be RESTful"](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven).
+- **Its formal name** is HATEOAS (Hypermedia as the Engine of Application State). [Martin Fowler](https://martinfowler.com/articles/richardsonMaturityModel.html) explains it with examples.
+
+</details>
+
+### More details
+
+<details>
+<summary>Describing, changing and extending your API</summary>
+
+- **Contract.** REST has no contract file of its own. **OpenAPI** is a common format for one. FastAPI writes it for you at `/openapi.json`, and tools can generate client code from it.
+- **Versions.** No standard says how to do it. [Google](https://google.aip.dev/185) puts `v1` in the path; [Azure](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) uses `?api-version=`. FastAPI marks an old route with `deprecated=True`.
+- **Push.** In REST the client always asks first. If the server must send updates, add SSE (Server-Sent Events). FastAPI has it built in.
+- **Format.** The data that the server sends is called a **representation** of the resource. It is often JSON, but a web page or an image works too.
+
+</details>
 
 ## Sources
+
+<details>
+<summary>All sources for this page</summary>
+
 - [Fielding 2000, chapter 5: REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) and [Fielding 2008: REST APIs must be hypertext-driven](https://roy.gbiv.com/untangled/2008/rest-apis-must-be-hypertext-driven)
 - [RFC 9110: HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110), [RFC 9111: HTTP caching](https://www.rfc-editor.org/rfc/rfc9111), [RFC 5789: PATCH](https://www.rfc-editor.org/rfc/rfc5789), [RFC 6750: Bearer tokens](https://www.rfc-editor.org/rfc/rfc6750), [RFC 6585: 429 Too Many Requests](https://www.rfc-editor.org/rfc/rfc6585), [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113)
 - Headers beyond HTTP itself: [RFC 6265: Cookies](https://www.rfc-editor.org/rfc/rfc6265), [WHATWG Fetch: CORS protocol](https://fetch.spec.whatwg.org/#http-cors-protocol), [FastAPI: CORS](https://fastapi.tiangolo.com/tutorial/cors/), [RFC 6797: HSTS](https://www.rfc-editor.org/rfc/rfc6797), [W3C Trace Context](https://www.w3.org/TR/trace-context/), [Idempotency-Key draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [HTML: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 - FastAPI: [First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/), [Response Status Code](https://fastapi.tiangolo.com/tutorial/response-status-code/), [Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/), [Response Headers](https://fastapi.tiangolo.com/advanced/response-headers/), [Path Operation Configuration](https://fastapi.tiangolo.com/tutorial/path-operation-configuration/), [Generate Clients](https://fastapi.tiangolo.com/advanced/generate-clients/), [Server-Sent Events](https://fastapi.tiangolo.com/tutorial/server-sent-events/)
-- [Google AIP-185: API versioning](https://google.aip.dev/185) and [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md)
+- [Google AIP-121: Resource-oriented design](https://google.aip.dev/121), [Google AIP-185: API versioning](https://google.aip.dev/185) and [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md)
 - Strict vs everyday REST: [Martin Fowler: Richardson Maturity Model](https://martinfowler.com/articles/richardsonMaturityModel.html), [Microsoft Learn: Web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design), [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/), [GitHub Docs: Hypermedia](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia)
 - Full research note: [api-styles.md](../../research/api-styles.md), §2, §9, §10, §11 and §13
+
+</details>

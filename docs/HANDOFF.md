@@ -1,12 +1,24 @@
 # Handoff: current state and next steps
 
-Last updated: 2026-12-11. Read this first, together with `CLAUDE.md`.
+Last updated: 2026-12-26. Read this first, together with `CLAUDE.md`.
 
 ## Goal
 
 A from-scratch system design learning hub with **low cognitive load**: short Markdown pages, one idea each, backed by primary sources and runnable code. Each topic is a backend design decision that compares the options. A Foodpanda-style project, starting with `auth_service`, is the worked example. Full design: [docs/superpowers/specs/2026-11-22-learning-hub-design.md](superpowers/specs/2026-11-22-learning-hub-design.md).
 
-## Where we are
+## Current state (2026-12-26): read this first
+
+- **Easy-reading rewrite, done.** The owner asked for every existing page to be rewritten so that anyone can learn from it with very low cognitive load. The old pages were not a benchmark to match; their facts and sources were kept. It covers the 5 learner pages, the README, the benchmark README, both templates and the glossary.
+- **The new page pattern** (in [_template.md](_template.md) and [_template-decision.md](_template-decision.md)): the big idea first, then one idea per section with an example before the term, then "Check yourself" (3 questions with folded answers), "Remember", a "Next" link, "Look it up later" (folded reference), and folded sources. A first-time reader can stop at "Remember".
+- **Checked:** all code on the pages was run on a fresh install, the outputs match, every Mermaid diagram renders, tests and links pass. New facts: `api-styles.md` §14 and the HTTP/3 note in `how-a-request-travels.md`.
+- **Corrected:** page 01 no longer says that the response returns "along the same path". It says that the reply comes back through your router.
+- **OpenTelemetry pin: no longer needed.** A fresh install (FastAPI 0.168.5, `opentelemetry-api` 1.46.2) works, so pages keep the plain install line. The benchmark keeps its own pins.
+- **Branch:** the rewrite is on `main-b1ltn6`, not yet on `main`.
+- **Waiting on the owner:** (1) review the rewritten pages and say whether to merge to `main`; (2) pick the interactive-lesson approach, A, B or C (the prototypes still use page 01's old 11 steps, so the winner needs the new 4 steps); (3) say go for `04-server-push.md`. auth_service work stays on hold.
+
+The sections below are the history. Where they describe the older page layout, the text above wins.
+
+## Where we are (history)
 
 - M0 (setup) and M1 (foundations page 01 with its Mermaid diagram) are built.
 - M2 (design-decision pages) has started with **API styles**. The owner approved the plan on 2026-11-22.
@@ -109,7 +121,7 @@ A from-scratch system design learning hub with **low cognitive load**: short Mar
 
 ## Next
 
-0. **Waiting on the owner: review of all docs so far.** Act on the owner's feedback first. Nothing below starts until the owner says go.
+0. **Waiting on the owner: review of the rewritten docs (see Current state).** Act on the owner's feedback first. Nothing below starts until the owner says go.
 1. **Communication styles: hub + API styles page** (structure approved 2026-11-23):
    1. ~~Survey the API styles in official sources.~~ Done.
    2. ~~Research note `docs/research/api-styles.md`, every claim cited.~~ Done. Spot-checked: GraphQL spec September 2026, GraphQL-over-HTTP September 2026 (status 294, 422), OpenAPI 3.2.1, WebSub, the Fielding §5.1.5 quotes, grpc.io usage scenarios, gRPC-Web streaming limits, and the graphql.org microservices FAQ.

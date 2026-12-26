@@ -4,57 +4,63 @@ prerequisites: []   # pages or terms the reader needs first
 grounds: []         # new terms this page explains (add them to CONTEXT.md)
 ---
 
-# <Decision name: option A, option B, option C (alphabetical)>
+# <Decision name: option A, option B, option C>
 
-## The problem
-<1–2 sentences: what has to be decided, and why it matters.>
+<1–2 sentences: what has to be decided. Everyday words only.>
 
-## The options
-<Alphabetical order. Every option gets exactly these five bullets, about the same length. No "best" or "fastest" unless quoted from a source.>
+## The big idea
+<The one difference that matters most. A small table: option, the difference, one analogy. Use one setting (e.g. a restaurant) for the whole page group.>
 
-### <Option A>
-- **In real life:** <one everyday analogy, in our own words; one setting (e.g. a restaurant) across the whole page group; no citation>
-- **What it is:** <one sentence, in its own source's words; the quote links to its source>
-- **Pros:** <2–3 short points>
-- **Cons:** <2–3 short points>
-- **Use when:** <one sentence>
+## The same task, each way
+<One small task, done with each option, 2–4 lines each. Show the example first, then explain it in 2–4 bullets and name the terms.>
 
-## Compare
-<Each row is a question a developer asks. Each cell gives a concrete example where one exists, e.g. `GET /orders/42`. Over about 8 rows? Split into the two tables below.>
+## Good and bad sides
+| | Good | Watch out |
+|---|---|---|
+| **<A>** | <1–2 short points> | <1–2 short points> |
 
-### Design
-| | <A> | <B> | <C> |
-|---|---|---|---|
-| <what you build: contract, payload, ...> | <cell> | <cell> | <cell> |
+<No "best" or "fastest" unless a source or our own benchmark shows it.>
 
-### Run
-| | <A> | <B> | <C> |
-|---|---|---|---|
-| <how it behaves in production: errors, timeouts, ...> | <cell> | <cell> | <cell> |
+## Which one should I pick?
+| Your situation | A good fit |
+|---|---|
+| <situation> | **<A>** |
 
-## Surprises
-- <A fact most developers get wrong, with its source. About one per option. Never a reply to a video or other shared material.>
-
-## Same task, each way
-<One Mermaid diagram of the same task done each way. Then, for each option, one visible line on what the code shows, and the smallest code, run once before it goes on the page, folded in a `<details>` block:>
-
-<details>
-<summary>Code: <code><file name></code> and a call</summary>
-
-```python
-<code>
-```
-
-</details>
+<Say what to start with if unsure. Mark our own advice as ours.>
 
 ## Try it
-<At most 3 commands, with their output.>
+<At most 3 commands, with their real output.>
+
+## Check yourself
+<3 questions that make the reader choose or explain. Fold each answer:>
+
+<details>
+<summary>1. <Question></summary>
+
+<Short answer.>
+
+</details>
 
 ## Remember
 - <bullet>
 - <bullet>
 - <bullet>
 
+**Next:** [<Page>](<relative path>): <why it comes next>
+
+## Look it up later
+<For readers who come back to build something. One <details> block per topic:>
+- Full comparison, design: each row is a question a developer asks; each cell has a concrete example.
+- Full comparison, running it: errors, login, time limits, caching, testing.
+- Code for each option, run once before it goes on the page.
+- Facts that surprise people, each with its source.
+
 ## Sources
+
+<details>
+<summary>All sources for this page</summary>
+
 <Every source the page uses. No [bracket] citations in the text: link a quote or a named source inline instead. The research note keeps a citation on every claim.>
 - [<Title>](<primary source URL>)
+
+</details>

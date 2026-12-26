@@ -6,53 +6,142 @@ grounds: [RPC, stub, servicer, streaming RPC, trailers, metadata, deadline, stat
 
 # gRPC
 
-## The problem
-One service needs to call a function on another service, on another machine, as easily as a local function. That is an RPC (Remote Procedure Call).
-RPC is a family of protocols, not one protocol: [ONC (Open Network Computing) RPC](https://www.rfc-editor.org/rfc/rfc5531) and [gRPC](https://grpc.io/docs/what-is-grpc/faq/) ("gRPC Remote Procedure Calls") both describe themselves as RPC protocols. Google built gRPC and [open-sourced it in 2015](https://grpc.io/about/).
-It sends calls over HTTP (Hypertext Transfer Protocol) version 2, written HTTP/2, and its API (Application Programming Interface) is written down in a `.proto` file.
-- **In real life:** you and the kitchen share a printed order pad. Its boxes are numbered, not labeled, so orders are quick to write and read, but hard to read without the key (the `.proto` file).
+Calling a function in your own code is easy: `get_order(42)`. gRPC lets you call a function on **another machine** in almost the same way.
 
-For gRPC next to GraphQL and REST (Representational State Transfer), see [API styles](01-api-styles.md). [REST](02-rest.md) explains the HTTP basics this page builds on.
+## The big idea
 
-## The picture
+This is called **RPC** (Remote Procedure Call): the function looks local, but it runs somewhere else.
+
+```python
+order = stub.GetOrder(GetOrderRequest(id=42))   # runs on another server
+```
+
+gRPC ("gRPC Remote Procedure Calls") is one popular tool for this. Google built it and [shared it as open source in 2015](https://grpc.io/about/).
+
+- **In real life:** you and the kitchen share a printed order form with numbered boxes. You fill in box 1 and box 2. The kitchen has the same form, so it knows what each box means.
+
+That shared form is the heart of gRPC. You work in three steps:
+
+```mermaid
+flowchart LR
+    accTitle: How you build with gRPC
+    accDescr: You write a .proto file. A tool generates client code and server code from it. The client then calls the server through the generated code.
+
+    P["1. Write the form<br/>(.proto file)"] --> G["2. Generate code<br/>from it"]
+    G --> C["Client code<br/>(stub)"]
+    G --> S["Server code<br/>(servicer)"]
+    C -- "3. Call" --> S
+```
+
+## Step 1: Write the form
+
+You describe your functions and messages in a `.proto` file:
+
+```protobuf
+service Tracking {
+  rpc TrackOrder (TrackRequest) returns (stream Status);
+}
+
+message TrackRequest { int32 id = 1; }
+message Status { string state = 1; }
+```
+
+Read it as: "There is a function called `TrackOrder`. You give it an `id`. It returns a stream of statuses."
+
+The `= 1` is **not a value**. It is the box number. gRPC sends the number instead of the name, which keeps messages small. This format is called **Protobuf** (Protocol Buffers).
+
+> **One rule to remember:** never reuse a number. Old programs would read the new data as the old field.
+
+## Step 2: Generate the code
+
+A tool reads the `.proto` file and writes code for you, in many languages. You get two parts:
+
+- The **stub**, for the client. It has the same functions as the server. You call it, and it sends the message.
+- The **servicer**, for the server. You fill in what each function does.
+
+So a Python client can call a server written in Go. Both were made from the same form.
+
+## Step 3: Call it
+
+The client calls the stub, and the server's function runs:
+
+```python
+for status in stub.TrackOrder(TrackRequest(id=42), timeout=10):
+    print(status.state)
+```
+
+Here is that call. The client asks once, and the server answers four times:
 
 ```mermaid
 sequenceDiagram
-    accTitle: One server-streaming gRPC call on HTTP/2
-    accDescr: The client stub sends request headers with the method path, a timeout and metadata, then one request message for order 42. The server answers with HTTP status 200 in its headers, then four status messages one after another, then trailers with grpc-status 0, which means OK. The whole call is one HTTP/2 stream.
+    accTitle: One gRPC call that streams its answer
+    accDescr: The client asks to track order 42 and allows 10 seconds. The server sends four statuses one after another, then a final status code OK.
 
     participant C as Client (stub)
     participant S as Server (servicer)
-    C->>S: Request headers (POST /shop.Tracking/TrackOrder, grpc-timeout, metadata)
-    C->>S: Message TrackRequest id=42, then end of stream
-    S-->>C: Response headers (HTTP status 200)
-    S-->>C: Message Status PLACED
-    S-->>C: Message Status COOKING
-    S-->>C: Message Status ON_THE_WAY
-    S-->>C: Message Status DELIVERED
-    S-->>C: Trailers (grpc-status 0 means OK)
-    Note over C,S: One HTTP/2 stream carries the whole call
+    C->>S: TrackOrder(id=42), wait at most 10 s
+    S-->>C: PLACED
+    S-->>C: COOKING
+    S-->>C: ON_THE_WAY
+    S-->>C: DELIVERED
+    S-->>C: Finished: OK
 ```
 
-## How it works
-1. **The contract.** You describe the service and its messages in a `.proto` file, in Protobuf (Protocol Buffers). Each field has a number, and the number, not the name, identifies the field on the wire. Never reuse a number.
-2. **Generated code.** `protoc` (the Protobuf compiler) with the gRPC plugin turns the `.proto` file into code. In Python, a service `Tracking` gives `TrackingStub` for the client, `TrackingServicer` for the server, and `add_TrackingServicer_to_server` to register it.
-3. **Stubs.** The client calls the stub like a local object. The stub wraps the arguments in a Protobuf message and sends it.
-4. **Four call types.** Unary (one request, one response), server streaming (one request, many responses), client streaming (many requests, one response) and bidirectional streaming. Messages keep their order within a call.
-5. **Streaming in Python.** A server-streaming method is a generator that yields each response. The client loops over the call, and each step waits for the next message.
-6. **On the wire.** Every call is an HTTP/2 POST to `/<package>.<Service>/<Method>`. Each message gets a 5-byte prefix: a compression flag and a length. The HTTP status is 200; the gRPC status travels in trailers, as `grpc-status` and `grpc-message`, even when the call succeeds.
-7. **Metadata.** Key-value pairs about one call, such as `authorization: Bearer <token>`. They travel as HTTP/2 headers.
-8. **Deadlines and cancellation.** The client says how long it will wait, sent as `grpc-timeout`. There is no deadline by default, so always set one. When it passes, the call ends with `DEADLINE_EXCEEDED` and the server cancels its side, but a long-running handler must check for cancellation itself. Either side can also cancel early; work done before that is not rolled back.
-9. **Status codes.** There are 17, from 0 `OK` to 16 `UNAUTHENTICATED`. Every call ends with one code and an optional message. `NOT_FOUND` and six others come only from your code, never from the gRPC library.
-10. **Retries.** Retries are enabled by default, but there is no default retry policy; you set one per method in the service config (client settings that the service owner provides). Calls are not assumed idempotent.
-11. **Health and debugging.** A standard service, `grpc.health.v1.Health`, answers health checks. With server reflection on, [`grpcurl`](https://github.com/fullstorydev/grpcurl) can list and call methods without the `.proto` file.
-12. **Browsers.** A browser cannot make gRPC calls directly. It needs [gRPC-Web](https://github.com/grpc/grpc-web) plus a proxy, which supports unary calls and, in one mode, server streaming.
+## Four kinds of call
 
-## In our code
-An order-tracking service. The client asks about order 42, and the server streams four statuses, one a second. The client sets a 10-second deadline; in our test, a 0.2-second deadline ended the same stream with `DEADLINE_EXCEEDED`.
+Either side can send one message or many. That gives four kinds:
+
+| Kind | Client sends | Server sends | Example |
+|---|---|---|---|
+| **Unary** | One | One | Get order 42 |
+| **Server streaming** | One | Many | Track order 42 |
+| **Client streaming** | Many | One | Send the rider's positions, then get a summary |
+| **Bidirectional streaming** | Many | Many | A live chat between customer and rider |
+
+Start with unary. It is the simplest, and works like an ordinary function call.
+
+## When things go wrong
+
+A local function either returns or fails. A remote one can also be slow, or never answer. So you need three things.
+
+### Always set a deadline
+
+A **deadline** is how long the client will wait. gRPC sets none for you, so a call could wait forever. In Python you set it with `timeout=10`.
+
+The server hears about the deadline too. When the time is up, the call ends with `DEADLINE_EXCEEDED`.
+
+### Read the status code
+
+Every call ends with a **status code**. There are 17. These are the ones to know first. The last column shows the closest code in HTTP (Hypertext Transfer Protocol), which the [REST page](02-rest.md) uses. It is only there to help you remember.
+
+| Code | Means | Closest HTTP status |
+|---|---|---|
+| `OK` | It worked | 200 |
+| `INVALID_ARGUMENT` | You sent something wrong | 400 |
+| `UNAUTHENTICATED` | Log in first | 401 |
+| `NOT_FOUND` | No such thing | 404 |
+| `UNAVAILABLE` | The server can't answer now; try again soon | 503 |
+| `DEADLINE_EXCEEDED` | Time ran out | 504 |
+
+A gRPC call carries its own code and always says HTTP 200, even when it fails.
+
+### Be careful with retries
+
+`DEADLINE_EXCEEDED` does not mean that nothing happened. The server may have finished the work just too late. Before you try again, ask if doing it twice does harm, as with [`POST` in REST](02-rest.md#can-i-send-it-twice).
+
+## What gRPC is not good at
+
+- **Browsers.** A browser can't make gRPC calls directly. It needs [gRPC-Web](https://github.com/grpc/grpc-web) and a proxy (a server in the middle that translates).
+- **Reading messages by eye.** They are binary. You need the `.proto` file to understand them.
+
+This is why teams often choose gRPC *between their own services*, and REST for browsers and the public. See [Which one should I pick?](01-api-styles.md#which-one-should-i-pick)
+
+## Try it
+
+Build the order tracker: the server sends four statuses, one a second. Put these three files in one folder.
 
 <details>
-<summary>Code: <code>track.proto</code> and the command that generates Python from it</summary>
+<summary>File 1: <code>track.proto</code></summary>
 
 ```protobuf
 syntax = "proto3";
@@ -66,14 +155,12 @@ message TrackRequest { int32 id = 1; }
 message Status { string state = 1; }
 ```
 
-```bash
-python -m grpc_tools.protoc -I. --python_out=. --pyi_out=. --grpc_python_out=. track.proto
-```
-
 </details>
 
 <details>
-<summary>Code: <code>grpc_track_server.py</code></summary>
+<summary>File 2: <code>grpc_track_server.py</code></summary>
+
+`yield` sends one status and then carries on. That is how a Python server streams.
 
 ```python
 import time
@@ -107,7 +194,7 @@ if __name__ == "__main__":
 </details>
 
 <details>
-<summary>Code: <code>grpc_track_client.py</code></summary>
+<summary>File 3: <code>grpc_track_client.py</code></summary>
 
 ```python
 import grpc
@@ -122,14 +209,15 @@ with grpc.insecure_channel("localhost:50051") as channel:
 
 </details>
 
-## Try it
-Install `grpcio grpcio-tools` and generate the code (the command above). Start the server with `python grpc_track_server.py`, then in a second terminal run the client:
+Install the tools, generate the code, and start the server:
 
 ```bash
-python grpc_track_client.py
+pip install grpcio grpcio-tools
+python -m grpc_tools.protoc -I. --python_out=. --pyi_out=. --grpc_python_out=. track.proto
+python grpc_track_server.py
 ```
 
-Output, one line a second:
+In a second terminal, run `python grpc_track_client.py`. It prints one line a second:
 
 ```text
 PLACED
@@ -138,15 +226,123 @@ ON_THE_WAY
 DELIVERED
 ```
 
+Now change `timeout=10` to `timeout=0.2` and run it again. The call stops with `DEADLINE_EXCEEDED`.
+
+## Check yourself
+
+<details>
+<summary>1. In <code>int32 id = 1;</code>, what does the 1 mean?</summary>
+
+It is the field's number, not its value. The number travels in the message instead of the name `id`.
+
+</details>
+
+<details>
+<summary>2. You forgot to set a deadline, and the server hangs. What happens to your client?</summary>
+
+It can wait forever.
+
+</details>
+
+<details>
+<summary>3. A monitoring tool says "all gRPC calls returned HTTP 200". Are all calls fine?</summary>
+
+You can't tell. Failed gRPC calls also say HTTP 200. Check the gRPC status code.
+
+</details>
+
 ## Remember
-- The `.proto` file is the contract. Field numbers, not names, travel on the wire.
-- The HTTP status is 200 even when a call fails; read `grpc-status` in the trailers.
-- Always set a deadline: without one, a call can wait forever.
+- gRPC makes a function on another machine look like a local one.
+- The `.proto` file is the shared form. Numbers travel, names don't.
+- Always set a deadline, and read the gRPC status code, not the HTTP one.
+
+**Back to:** [API styles](01-api-styles.md), to compare gRPC with REST and GraphQL again.
+
+## Look it up later
+
+Skip this part on a first read.
+
+<details>
+<summary>What travels on the network</summary>
+
+gRPC runs on HTTP version 2, written HTTP/2. One HTTP/2 connection can carry many calls at the same time. Each call is one *stream* inside it.
+
+1. The client sends headers: `POST /shop.Tracking/TrackOrder`, the deadline (`grpc-timeout`) and any extra details.
+2. The client sends its message.
+3. The server sends headers, with HTTP status 200.
+4. The server sends its messages. Each one starts with 5 extra bytes: 1 says if it is compressed, and 4 give its length.
+5. The server sends **trailers**: headers that come *after* the messages. The real result is here, as `grpc-status` and `grpc-message`.
+
+Why at the end? With a stream, the server only knows at the end whether everything worked.
+
+</details>
+
+<details>
+<summary>Metadata: extra details about a call</summary>
+
+**Metadata** is a set of names and values that travels with a call, like headers in REST. Login details go here: `authorization: Bearer <token>`.
+
+</details>
+
+<details>
+<summary>Cancelling a call</summary>
+
+- Either side can stop a call early.
+- Work that is already done is not undone.
+- When a deadline passes, gRPC cancels the call on the server too. A long-running function must check for this itself, or it keeps working for nobody.
+
+</details>
+
+<details>
+<summary>Automatic retries</summary>
+
+- gRPC can retry for you, but you must set the rules for each method. They go in the *service config*: settings that the service's owner gives to clients.
+- Without rules, gRPC retries only when it is sure that the server's code never saw the call.
+- gRPC does not assume that a call is safe to repeat.
+
+</details>
+
+<details>
+<summary>More about status codes</summary>
+
+- They run from 0 (`OK`) to 16 (`UNAUTHENTICATED`), and can include a short message.
+- `NOT_FOUND`, `INVALID_ARGUMENT` and five others come only from your own code. gRPC itself never creates them.
+- The HTTP numbers in the table above come from [Google's API definitions](https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto), not from the gRPC protocol.
+
+</details>
+
+<details>
+<summary>Health checks and testing by hand</summary>
+
+- **Health:** gRPC has a standard service, `grpc.health.v1.Health`, that says whether a server is ready.
+- **Testing:** [`grpcurl`](https://github.com/fullstorydev/grpcurl) is like `curl` for gRPC. It needs the `.proto` file, unless the server turns on *server reflection*, which lets tools ask for its functions.
+
+</details>
+
+<details>
+<summary>What gRPC-Web supports</summary>
+
+Unary calls and, in one of its modes, server streaming. Client streaming and bidirectional streaming don't work from a browser.
+
+</details>
+
+<details>
+<summary>RPC is older than gRPC</summary>
+
+RPC is a family, not one protocol. [ONC RPC](https://www.rfc-editor.org/rfc/rfc5531) (Open Network Computing RPC) and JSON-RPC are other members.
+
+</details>
 
 ## Sources
+
+<details>
+<summary>All sources for this page</summary>
+
 - grpc.io: [Introduction to gRPC](https://grpc.io/docs/what-is-grpc/introduction/), [Core concepts](https://grpc.io/docs/what-is-grpc/core-concepts/), [About](https://grpc.io/about/), [FAQ](https://grpc.io/docs/what-is-grpc/faq/), [Python Quick start](https://grpc.io/docs/languages/python/quickstart/), [Python Basics](https://grpc.io/docs/languages/python/basics/), [Python Generated-code reference](https://grpc.io/docs/languages/python/generated-code/)
 - grpc.io guides: [Deadlines](https://grpc.io/docs/guides/deadlines/), [Cancellation](https://grpc.io/docs/guides/cancellation/), [Retry](https://grpc.io/docs/guides/retry/), [Service Config](https://grpc.io/docs/guides/service-config/), [Metadata](https://grpc.io/docs/guides/metadata/), [Status codes](https://grpc.io/docs/guides/status-codes/), [Health checking](https://grpc.io/docs/guides/health-checking/), [Reflection](https://grpc.io/docs/guides/reflection/)
-- [gRPC over HTTP/2 protocol](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md), [gRPC status codes](https://github.com/grpc/grpc/blob/master/doc/statuscodes.md), [grpc-web README](https://github.com/grpc/grpc-web), [grpcurl README](https://github.com/fullstorydev/grpcurl)
+- [gRPC over HTTP/2 protocol](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md), [gRPC status codes](https://github.com/grpc/grpc/blob/master/doc/statuscodes.md), [Google's `code.proto`](https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto), [grpc-web README](https://github.com/grpc/grpc-web), [grpcurl README](https://github.com/fullstorydev/grpcurl)
 - [protobuf.dev: Encoding](https://protobuf.dev/programming-guides/encoding/) and [proto3 guide](https://protobuf.dev/programming-guides/proto3/)
-- [RFC 5531: RPC](https://www.rfc-editor.org/rfc/rfc5531)
+- [RFC 5531: RPC](https://www.rfc-editor.org/rfc/rfc5531), [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113)
 - Full research notes: [api-styles.md](../../research/api-styles.md), §3, §9 and §10, and [communication-styles.md](../../research/communication-styles.md)
+
+</details>

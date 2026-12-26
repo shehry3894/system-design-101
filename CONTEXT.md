@@ -43,7 +43,9 @@ _Avoid_: Factory (too vague; a "simple factory" is a different thing)
 
 Taught in [How a request travels](docs/00-foundations/01-how-a-request-travels.md). Sources: [research note](docs/research/how-a-request-travels.md).
 
-**IP address** (Internet Protocol address): A number that says where a host is on the network.
+**Client**: The program that asks. **Server**: the program that answers.
+
+**IP address** (Internet Protocol address): A number that says where a host (a computer) is on the network.
 
 **Private address**: An address from 10/8, 172.16/12 or 192.168/16. It is only unique inside one network.
 
@@ -60,6 +62,10 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 
 **Resolver**: A program that asks DNS servers to turn a name into an address. The *stub* resolver in your OS asks a *recursive* resolver, which does the real work.
 
+**TLD** (top-level domain): The last part of a domain name, such as `.com`.
+
+**Cache**: A kept copy of an answer, used again instead of asking again.
+
 **TTL** (time to live): How many seconds a DNS answer may be cached.
 
 **TCP** (Transmission Control Protocol): Gives a reliable, in-order byte stream over IP.
@@ -69,6 +75,8 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 **TLS** (Transport Layer Security): Encrypts and authenticates the connection.
 
 **ALPN** (Application-Layer Protocol Negotiation): The part of the TLS handshake where both sides agree which protocol, such as HTTP/2, runs on the connection.
+
+**HTTPS**: HTTP sent over TLS, so it is private and the server is checked.
 
 **HTTP request** (Hypertext Transfer Protocol): A method (like `GET`) plus a target, headers and an optional body.
 
@@ -104,6 +112,10 @@ _Avoid_: RPI, Remote Procedure Invocation, request/reply (other names for the sa
 **Messaging**: Programs send messages through a channel, usually a broker, and the sender doesn't wait for the receiver.
 _Avoid_: Async messaging (same thing)
 
+**Broker**: The program in the middle of messaging. It holds messages until a receiver takes them. Examples: Apache Kafka, RabbitMQ.
+
+**API** (Application Programming Interface): The list of things a program lets other programs ask for.
+
 **API style**: One way to shape request-response calls, such as REST, gRPC or GraphQL.
 _Avoid_: API protocol, API architecture
 
@@ -122,6 +134,8 @@ _Avoid_: RESTful (same thing)
 _Avoid_: Proto (when you mean the format, not the `.proto` file)
 
 **GraphQL**: A query language and execution engine. The client names the fields it wants, at one endpoint.
+
+**JSON** (JavaScript Object Notation): A text format of names and values, such as `{"id": 42}`.
 
 **JSON-RPC** (JavaScript Object Notation Remote Procedure Call): A small RPC protocol that uses JSON and works over any transport.
 
