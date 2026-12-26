@@ -15,7 +15,7 @@ Two words are easy to mix up:
 - A **pattern** is a *way* to talk. Example: "leave a message and carry on".
 - A **technology** is something you *use* to talk that way. Example: Apache Kafka.
 
-In real life, "food delivery" is a pattern, and Foodpanda is one company that does it. In the same way, messaging is a pattern, and Kafka is one technology for it.
+In real life, leaving a message for someone is a *way* to talk. A sticky note or voicemail is what you *use* to do it. In the same way, messaging is a pattern, and Kafka is one technology for it.
 
 There are many technologies, but only **three basic patterns**. Learn the patterns first. When you meet a new technology, you only need to ask: "Which pattern is it for?"
 

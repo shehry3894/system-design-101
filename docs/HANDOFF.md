@@ -13,7 +13,7 @@ A from-scratch system design learning hub with **low cognitive load**: short Mar
 - **Checked:** all code on the pages was run on a fresh install, the outputs match, every Mermaid diagram renders, tests and links pass. New facts: `api-styles.md` §14 and the HTTP/3 note in `how-a-request-travels.md`.
 - **Corrected:** page 01 no longer says that the response returns "along the same path". It says that the reply comes back through your router.
 - **OpenTelemetry pin: no longer needed.** A fresh install (FastAPI 0.168.5, `opentelemetry-api` 1.46.2) works, so pages keep the plain install line. The benchmark keeps its own pins.
-- **Owner feedback, fixed:** "How come Kafka is a pattern?" The first part of the Communication styles page now explains pattern vs technology, and says how Kafka differs from the ticket analogy (it keeps messages after they are read).
+- **Owner feedback, fixed:** "How come Kafka is a pattern?" The first part of the Communication styles page now explains pattern vs technology, and says how Kafka differs from the ticket analogy (it keeps messages after they are read). Its analogy is "leaving a message" (the way) vs a sticky note or voicemail (what you use). An earlier "food delivery vs Foodpanda" analogy was dropped, because food delivery is a service, not a way to talk.
 - **Branch:** the rewrite is on `main-b1ltn6`, not yet on `main`.
 - **Waiting on the owner:** (1) review the rewritten pages and say whether to merge to `main`; (2) pick the interactive-lesson approach, A, B or C (the prototypes still use page 01's old 11 steps, so the winner needs the new 4 steps); (3) say go for `04-server-push.md`. auth_service work stays on hold.
 
