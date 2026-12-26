@@ -101,7 +101,7 @@ _Avoid_: Reverse proxy (same thing; we say gateway)
 
 Taught in [Communication styles](docs/concepts/communication/00-overview.md), [API styles](docs/concepts/communication/01-api-styles.md), [REST](docs/concepts/communication/02-rest.md) and [gRPC](docs/concepts/communication/03-grpc.md). Sources: [hub research note](docs/research/communication-styles.md), [API styles research note](docs/research/api-styles.md).
 
-**Communication style**: How two programs exchange messages. This repo uses three groups: request-response, server push and messaging.
+**Communication style**: How two programs exchange messages. This repo uses three groups, also called patterns: request-response, server push and messaging. A technology such as Apache Kafka is not a pattern; it is one way to do messaging.
 _Avoid_: API style (that is one group only), protocol (HTTP, MQTT and so on are protocols)
 
 **Request-response**: The caller sends a request and waits for the answer.

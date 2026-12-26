@@ -6,13 +6,20 @@ grounds: [communication style, request-response, server push, messaging, broker]
 
 # Communication styles: request-response, server push, messaging
 
-An app is made of programs that talk to each other. Your phone talks to a server. That server talks to other servers. This page shows the three basic ways to do it.
+An app is made of programs that talk to each other. Your phone talks to a server. That server talks to other servers. There are three basic ways to do it, and this page explains each one.
 
 ## The big idea
 
-There are many technologies, such as WebSocket and Kafka, but only **three basic patterns**. Learn the patterns first. Each technology is then one more example of a pattern you know.
+Two words are easy to mix up:
 
-Think of a restaurant:
+- A **pattern** is a *way* to talk. Example: "leave a message and carry on".
+- A **technology** is something you *use* to talk that way. Example: Apache Kafka.
+
+In real life, "food delivery" is a pattern, and Foodpanda is one company that does it. In the same way, messaging is a pattern, and Kafka is one technology for it.
+
+There are many technologies, but only **three basic patterns**. Learn the patterns first. When you meet a new technology, you only need to ask: "Which pattern is it for?"
+
+Here are the three patterns in a restaurant:
 
 | Pattern | In the restaurant | In a food app |
 |---|---|---|
@@ -38,7 +45,7 @@ sequenceDiagram
 - The **client** is the program that asks. The **server** is the program that answers.
 - **Good:** simple. You ask, and you get the answer.
 - **Cost:** both programs must be running at the same time.
-- **Examples:** REST (Representational State Transfer), gRPC ("gRPC Remote Procedure Calls"), GraphQL.
+- **Technologies for it:** REST (Representational State Transfer), gRPC ("gRPC Remote Procedure Calls"), GraphQL.
 
 ### 2. Server push: the server speaks first
 
@@ -57,7 +64,7 @@ sequenceDiagram
 - The client signs up once. After that, the server sends news when it happens.
 - **Good:** the client doesn't need to keep asking "Is it ready yet?"
 - **Cost:** the server must know whom to tell, and how to reach them.
-- **Examples:** SSE (Server-Sent Events), webhooks, WebSocket.
+- **Technologies for it:** SSE (Server-Sent Events), webhooks, WebSocket.
 
 ### 3. Messaging: leave a note
 
@@ -78,7 +85,8 @@ sequenceDiagram
 - A **broker** sits in the middle and holds the messages. In the restaurant, it is the rail where the order tickets hang.
 - **Good:** the sender doesn't wait. If the receiver is down for a while, the message waits for it.
 - **Cost:** the broker is one more system to run, and it must almost never fail.
-- **Examples:** Apache Kafka, RabbitMQ.
+- **Technologies for it:** Apache Kafka, RabbitMQ.
+- **Kafka is a little different:** a cook takes a ticket, and it is gone. Kafka [keeps each message](https://kafka.apache.org/intro) for a set time, even after someone reads it. So many programs can read the same one.
 
 ## Which one do I need?
 
@@ -136,6 +144,7 @@ Which pattern fits? Decide first, then open the answer.
 - **Request-response:** ask and wait.
 - **Server push:** the server speaks first.
 - **Messaging:** leave a message with a broker, and carry on.
+- These are patterns. REST, WebSocket and Kafka are technologies that use them.
 
 **Next:** [API styles](01-api-styles.md): the three popular ways to do request-response. Pages on server push and messaging are coming.
 
@@ -144,7 +153,7 @@ Which pattern fits? Decide first, then open the answer.
 You don't need this part on a first read. Come back when you meet one of these names.
 
 <details>
-<summary>15 common names, and the pattern each one belongs to</summary>
+<summary>15 common names, and the pattern each one is for</summary>
 
 **Request-response**
 
