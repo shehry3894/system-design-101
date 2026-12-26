@@ -6,6 +6,10 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 
 # <Concept name>
 
+**Lesson <N>** · Before this: [<Page>](<relative path>) · [All lessons](<path to README.md>#start-here)
+
+<One sentence that links back: what the last lesson gave the reader, and why this one follows.>
+
 <1–2 sentences: what this is and why the reader should care. Everyday words only.>
 
 ## The big idea
@@ -32,7 +36,12 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 - <bullet>
 - <bullet>
 
-**Next:** [<Page>](<relative path>): <why it comes next>
+## Where you are now
+
+- **You can now:** <one thing the reader can do after this lesson>
+- **The next question:** <the question this lesson leaves open>
+
+**Next:** [Lesson <N+1>: <Page>](<relative path>). <How it answers that question.>
 
 ## Look it up later
 <Optional. Reference material and edge cases that a first-time reader can skip: full tables, protocol details, surprising facts. One <details> block per topic.>

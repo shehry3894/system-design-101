@@ -4,24 +4,27 @@ Learn system design step by step, from zero. Each page explains one idea in plai
 
 ## Start here
 
-Read these pages in order. Each one builds on the one before.
+Read the lessons in order. Each one answers the question that the one before it leaves open.
 
-| | Page | You will be able to answer |
-|---|---|---|
-| 1 | [How a request travels](docs/00-foundations/01-how-a-request-travels.md) | What happens after I type `google.com`? |
-| 2 | [Communication styles](docs/concepts/communication/00-overview.md) | What are the three communication patterns? What exactly are REST, gRPC and Kafka? |
-| 3 | [API styles: GraphQL, gRPC, REST](docs/concepts/communication/01-api-styles.md) | Which one should I pick, and why? |
-| 4 | [REST](docs/concepts/communication/02-rest.md) | How do I read and design a REST call? |
-| 5 | [gRPC](docs/concepts/communication/03-grpc.md) | How do I call a function on another machine? |
+| Lesson | The question it answers |
+|---|---|
+| 1. [How a request travels](docs/00-foundations/01-how-a-request-travels.md) | I type `google.com`. How does my request reach a server? |
+| 2. [Communication patterns](docs/concepts/communication/00-overview.md) | That server needs other programs. In which ways can programs talk? |
+| 3. [API styles: GraphQL, gRPC, REST](docs/concepts/communication/01-api-styles.md) | One way is to ask and wait. Which API style should I use for it? |
+| 4. [REST](docs/concepts/communication/02-rest.md) | I start with REST. How do I design a call? |
+| 5. [gRPC](docs/concepts/communication/03-grpc.md) | My own services call each other all day. How do I do that with gRPC? |
 
-More pages are coming, starting with server push and messaging.
+Not written yet: server push and messaging, the other two patterns from lesson 2.
+
+An API (Application Programming Interface) is the way one program lets others use it.
 
 ## How to read a page
 
 1. **Read from the top to "Remember".** That is the lesson.
 2. **Skip the folded parts** (▶) the first time. They are extra detail.
 3. **Try "Check yourself"** before you open the answers. Recalling an idea helps you keep it.
-4. **Leave "Look it up later" for later.** It is there for when you build something.
+4. **Read "Where you are now".** It says what you learned, and which question comes next.
+5. **Leave "Look it up later" for later.** It is there for when you build something.
 
 Forgot a word? Look it up in the [glossary](CONTEXT.md).
 

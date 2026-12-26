@@ -1,22 +1,22 @@
 ---
-title: "Communication styles: request-response, server push, messaging"
+title: "Communication patterns: request-response, server push, messaging"
 prerequisites: [How a request travels]
 grounds: [communication pattern, request-response, synchronous, server push, messaging, asynchronous, broker, producer, consumer, publish/subscribe]
 ---
 
-# Communication styles: request-response, server push, messaging
+# Communication patterns: request-response, server push, messaging
 
-An app is made of programs that talk to each other. Your phone talks to a server. That server talks to other servers. This page explains three basic ways to do it.
+**Lesson 2** · Before this: [How a request travels](../../00-foundations/01-how-a-request-travels.md) · [All lessons](../../../README.md#start-here)
+
+In lesson 1, your browser asked a server for a page and waited for the answer. That is only one way for programs to talk. An app is made of many programs, and they talk in three basic ways.
 
 ## The big idea
 
 A **communication pattern** is a *way* for programs to talk, such as "leave a message and carry on". (Some sources say "communication style". It means the same.)
 
-A pattern is not something you install. Kafka and gRPC are software that you *use* to follow a pattern. In real life, leaving a message for someone is a way to talk; a sticky note or voicemail is what you use to do it.
+In real life, leaving a message for someone is a way to talk. A sticky note or voicemail is what you *use* to do it. It is the same with programs: first pick the pattern, then pick what to use for it.
 
-There are many names to learn, but this page needs only **three communication patterns**. Learn them first.
-
-Here are the three patterns in a restaurant:
+Here are the **three patterns** in a restaurant:
 
 | Pattern | In the restaurant | In a food app |
 |---|---|---|
@@ -39,11 +39,14 @@ sequenceDiagram
     S-->>C: Response: the menu
 ```
 
-- The **client** is the program that asks. The **server** is the program that answers.
+- You saw this in lesson 1. The **client** is the program that asks. The **server** is the program that answers.
 - Engineers also call this **synchronous communication**, because the caller waits.
 - **Good:** simple. You ask, and you get the answer.
 - **Cost:** both programs must be running at the same time.
-- **What people use:** REST (Representational State Transfer), gRPC ("gRPC Remote Procedure Calls"), GraphQL.
+- **What people use:**
+  - REST (Representational State Transfer): an architectural style, which means a set of design rules.
+  - gRPC ("gRPC Remote Procedure Calls"): an RPC (Remote Procedure Call) framework, which is software you install.
+  - GraphQL: a query language, and the runtime that executes it.
 
 ### 2. Server push: the server speaks first
 
@@ -62,7 +65,10 @@ sequenceDiagram
 - The client signs up once. After that, the server sends news when it happens.
 - **Good:** the client doesn't need to keep asking "Is it ready yet?"
 - **Cost:** the server must know whom to tell, and how to reach them.
-- **What people use:** SSE (Server-Sent Events), webhooks, WebSocket.
+- **What people use:**
+  - SSE (Server-Sent Events): a web standard for a one-way stream to a browser.
+  - Webhook: an HTTP (Hypertext Transfer Protocol) callback. One service calls another when something happens.
+  - WebSocket: a protocol for a two-way connection.
 
 ### 3. Messaging: leave a note
 
@@ -85,24 +91,10 @@ sequenceDiagram
 - This is **asynchronous communication**, because the sender does not wait.
 - **Good:** the sender doesn't wait. If the receiver is down for a while, the message waits for it.
 - **Cost:** the broker is one more system to run, and it must almost never fail.
-- **What people use:** RabbitMQ (a message broker) and Apache Kafka (an event streaming platform).
+- **What people use:**
+  - Apache Kafka: an event streaming platform.
+  - RabbitMQ: a message broker.
 - **One message, many consumers?** That is called **publish/subscribe** (pub/sub). In Kafka, a message is not removed when someone reads it. It is [kept for a set time](https://kafka.apache.org/intro), so many programs can read the same one.
-
-## Use the exact word
-
-These names are not all the same kind of thing. Engineers notice when someone mixes them up, so learn the right word with each name. (An **API**, Application Programming Interface, is the way one program lets others use it.)
-
-| Name | It is | It is not |
-|---|---|---|
-| **REST** | An architectural style: a set of design rules | A protocol, or software you install |
-| **gRPC** | An RPC (Remote Procedure Call) framework: software you install | An architectural style |
-| **GraphQL** | A query language for APIs, and the runtime that executes it | A database |
-| **WebSocket** | A protocol: agreed rules for exchanging messages | A framework |
-| **Webhook** | An HTTP (Hypertext Transfer Protocol) callback: one service calls another when something happens | A protocol of its own |
-| **RabbitMQ** | A message broker | A pattern |
-| **Apache Kafka** | An event streaming platform | A pattern |
-
-A quick way to say it: "We use the *messaging pattern*, with *Kafka* as our event streaming platform."
 
 ## Which one do I need?
 
@@ -110,7 +102,7 @@ Ask these questions in order. Stop at the first "yes".
 
 ```mermaid
 flowchart TD
-    accTitle: Picking a communication style
+    accTitle: Picking a communication pattern
     accDescr: If the caller needs the answer now, use request-response. Otherwise, if a client must hear about a change right away, use server push. Otherwise, if there are many receivers, or a receiver may be offline, or the sender must not wait, use messaging. If none of these hold, request-response is enough.
 
     Q1{"Does the caller need<br/>the answer now?"}
@@ -160,16 +152,23 @@ Which pattern fits? Decide first, then open the answer.
 - **Request-response:** ask and wait.
 - **Server push:** the server speaks first.
 - **Messaging:** leave a message with a broker, and carry on.
-- These three are communication patterns. REST is an architectural style, gRPC is a framework, and Kafka is an event streaming platform.
+- The pattern is the way to talk. REST, WebSocket and Kafka are not patterns; they are what you use to follow one.
 
-**Next:** [API styles](01-api-styles.md): the three popular ways to do request-response. Pages on server push and messaging are coming.
+## Where you are now
+
+- **You can now:** name the three patterns, and pick one for a job.
+- **The next question:** say you picked request-response, the simplest one. What should the request look like? You can use REST, gRPC or GraphQL.
+
+**Next:** [Lesson 3: API styles](01-api-styles.md) compares the three.
+
+Lessons on the other two patterns, server push and messaging, are not written yet.
 
 ## Look it up later
 
 You don't need this part on a first read. Come back when you meet one of these names.
 
 <details>
-<summary>15 common names: what each one is, and its pattern</summary>
+<summary>16 common names: what each one is, and its pattern</summary>
 
 The middle column uses the words of the official source, where there is one.
 
@@ -190,7 +189,7 @@ The middle column uses the words of the official source, where there is one.
 |---|---|---|
 | WebSocket | A [protocol](https://www.rfc-editor.org/rfc/rfc6455) | A two-way connection. Both sides can send at any time. Browsers offer it through the *WebSocket API*. |
 | SSE (Server-Sent Events) | A web standard, [part of the HTML standard](https://html.spec.whatwg.org/multipage/server-sent-events.html) | A one-way stream from a server to a browser |
-| Webhook | An HTTP callback | One service calls another's URL (web address) when something happens. HTTP is the Hypertext Transfer Protocol. |
+| Webhook | An HTTP callback | One service calls another's URL (web address) when something happens. |
 | WebRTC (Web Real-Time Communication) | A [set of APIs and protocols](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API) | Direct audio, video and data between two browsers or devices (*peer-to-peer*). A server only helps to set up the call. |
 
 **Messaging**
@@ -199,7 +198,8 @@ The middle column uses the words of the official source, where there is one.
 |---|---|---|
 | Apache Kafka | An [event streaming platform](https://kafka.apache.org/intro) | Stores and delivers streams of events. Its storage servers are called *brokers*. |
 | MQTT (Message Queuing Telemetry Transport) | A [publish/subscribe messaging protocol](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) | Lightweight; it suits small devices |
-| AMQP (Advanced Message Queuing Protocol) | A [messaging protocol](https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html) | RabbitMQ, a message broker, supports it |
+| AMQP (Advanced Message Queuing Protocol) | A [messaging protocol](https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html) | RabbitMQ supports it |
+| RabbitMQ | A [message broker](https://www.rabbitmq.com/) | Takes messages in, holds them and hands them to receivers |
 | Event-driven architecture | An [architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven) (some say *architecture pattern*) | Some programs announce events, and others react |
 
 **Not a way to talk**

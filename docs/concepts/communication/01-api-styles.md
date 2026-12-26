@@ -1,12 +1,14 @@
 ---
 title: "API styles: GraphQL, gRPC, REST"
-prerequisites: [How a request travels, Communication styles]
+prerequisites: [How a request travels, Communication patterns]
 grounds: [API, API style, HTTP API, JSON, REST, RPC, gRPC, Protobuf, GraphQL, JSON-RPC, SOAP, MCP, introspection, metadata, deadline, server reflection, health check]
 ---
 
 # API styles: GraphQL, gRPC, REST
 
-One program asks another for something and waits for the answer. That is [request-response](00-overview.md#1-request-response-ask-and-wait). This page compares the three popular ways to do it.
+**Lesson 3** · Before this: [Communication patterns](00-overview.md) · [All lessons](../../../README.md#start-here)
+
+In lesson 2 you met three patterns. This lesson is about the first one, [request-response](00-overview.md#1-request-response-ask-and-wait): one program asks another for something and waits for the answer. There are three popular ways to do it, and this page helps you choose.
 
 An **API** (Application Programming Interface) is the way one program lets others use it: the requests it accepts and the answers it gives. **API style** is a common name for the choice on this page.
 
@@ -140,7 +142,12 @@ gRPC. Both sides are yours, so sharing a `.proto` file is easy, and no browser i
 - REST for wide reach, gRPC between your own services, GraphQL for flexible screens.
 - Smaller messages do not always mean faster calls. Measure.
 
-**Next:** [REST](02-rest.md), then [gRPC](03-grpc.md): one page each, step by step.
+## Where you are now
+
+- **You can now:** choose between REST, gRPC and GraphQL for a job, and say why.
+- **The next question:** our advice was to start with REST if you are not sure. So how do you design a REST call?
+
+**Next:** [Lesson 4: REST](02-rest.md). After that, lesson 5 does the same for gRPC. GraphQL has no lesson of its own yet.
 
 ## Look it up later
 

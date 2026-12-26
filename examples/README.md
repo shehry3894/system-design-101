@@ -51,7 +51,7 @@ The prefix is the SOLID letter.
 
 ## Communication
 
-The prefix is the communication style: `request_` (the caller waits for the answer). `push_` and `messaging_` come later. See [Communication styles](../CONTEXT.md#communication-styles).
+The prefix is the communication pattern: `request_` (the caller waits for the answer). `push_` and `messaging_` come later. See [Communication patterns](../CONTEXT.md#communication-patterns).
 
 | File | One line |
 |---|---|

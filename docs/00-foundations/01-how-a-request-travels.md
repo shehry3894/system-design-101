@@ -6,6 +6,8 @@ grounds: [IP address, private address, NAT, domain name, registrar, registry, re
 
 # How a request travels
 
+**Lesson 1** · [All lessons](../../README.md#start-here)
+
 You type `google.com` and a page appears. This page shows what happens in between.
 
 ## The big idea
@@ -196,14 +198,23 @@ The router wrote down each swap when the requests went out. It looks up its note
 - A resolver remembers an address until its TTL runs out.
 - A gateway takes the request first and passes it to one of many servers.
 
+## Where you are now
+
+- **You can now:** explain what happens between typing an address and getting a page.
+- **The next question:** your request has reached a server. That server often needs other programs to do its work. How do programs talk to each other?
+
+**Next:** [Lesson 2: Communication patterns](../concepts/communication/00-overview.md). There are three basic ones, and you have already seen the first: ask and wait.
+
+## Look it up later
+
+Skip this part on a first read.
+
 <details>
-<summary>Go deeper: what about HTTP/3?</summary>
+<summary>What about HTTP/3?</summary>
 
 The newest version, HTTP/3, uses [QUIC](https://www.rfc-editor.org/rfc/rfc9114) instead of TCP. QUIC has TLS 1.3 built in, so steps 2 and 3 happen together. The big idea stays the same.
 
 </details>
-
-**Next:** [Communication styles](../concepts/communication/00-overview.md): the three ways in which programs talk to each other.
 
 ## Sources
 

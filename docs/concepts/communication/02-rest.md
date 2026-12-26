@@ -6,6 +6,10 @@ grounds: [resource, URI, representation, safe method, idempotent method, status 
 
 # REST
 
+**Lesson 4** · Before this: [API styles](01-api-styles.md) · [All lessons](../../../README.md#start-here)
+
+In lesson 3 you compared three ways to ask, and REST was the one that *names a thing*. Now you will learn to design a REST call.
+
 REST (Representational State Transfer) is an **architectural style**: a set of design rules for an API (Application Programming Interface). It is not a protocol, and it is not software that you install. It reuses what the web already has: addresses, and a few standard verbs.
 
 ## The big idea
@@ -250,7 +254,12 @@ Yes. `PUT` is idempotent: sending it twice has the same effect as sending it onc
 - The first digit of the status code tells you who has the problem: 4 is you, 5 is the server.
 - `GET`, `PUT` and `DELETE` can be repeated. `POST` and `PATCH` can't, unless you add something extra.
 
-**Next:** [gRPC](03-grpc.md): calling a function on another machine.
+## Where you are now
+
+- **You can now:** read a REST call, and design one with the right method and status code.
+- **The next question:** REST suits browsers and the public. What if both programs are yours, and they call each other all day?
+
+**Next:** [Lesson 5: gRPC](03-grpc.md). It does the same job in another way: you name an *action*, not a thing.
 
 ## Look it up later
 

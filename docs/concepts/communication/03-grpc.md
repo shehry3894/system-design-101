@@ -6,6 +6,10 @@ grounds: [RPC, stub, servicer, streaming RPC, trailers, metadata, deadline, stat
 
 # gRPC
 
+**Lesson 5** · Before this: [REST](02-rest.md) · [All lessons](../../../README.md#start-here)
+
+In lesson 4 you named a thing: `GET /orders/1`. With gRPC you name an action instead: "get order".
+
 Calling a function in your own code is easy: `get_order(42)`. gRPC lets you call a function on **another machine** in almost the same way.
 
 ## The big idea
@@ -256,7 +260,24 @@ You can't tell. Failed gRPC calls also say HTTP 200. Check the gRPC status code.
 - The `.proto` file is the shared form. Numbers travel, names don't.
 - Always set a deadline, and read the gRPC status code, not the HTTP one.
 
-**Back to:** [API styles](01-api-styles.md), to compare gRPC with REST and GraphQL again.
+## Where you are now
+
+- **You can now:** write a `.proto` file, call a function on another machine, and set a deadline.
+- **You have reached the end of the written lessons.** Together they tell one story:
+
+```mermaid
+flowchart LR
+    accTitle: How the five lessons connect
+    accDescr: A request reaches a server. Programs then talk in one of three patterns. For request-response you choose an API style. REST and gRPC are two of the choices.
+
+    L1["1. A request<br/>reaches a server"] --> L2["2. Programs talk<br/>in three patterns"] --> L3["3. For request-response,<br/>choose an API style"]
+    L3 --> L4["4. REST:<br/>name a thing"]
+    L3 --> L5["5. gRPC:<br/>name an action"]
+```
+
+- **The next question:** what if the server must speak first, or the sender must not wait? Those are the other two patterns, [server push](00-overview.md#2-server-push-the-server-speaks-first) and [messaging](00-overview.md#3-messaging-leave-a-note). Their lessons are not written yet.
+
+**Next:** test yourself. Go back to [Which one should I pick?](01-api-styles.md#which-one-should-i-pick) and explain each row in your own words.
 
 ## Look it up later
 

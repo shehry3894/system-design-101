@@ -97,9 +97,9 @@ _Avoid_: NAPT, Network Address Port Translation (when the difference doesn't mat
 **Gateway**: A server in front of the real servers that forwards requests to them. Load balancing is one of its jobs.
 _Also called_: Reverse proxy (the general word), load balancer (when its main job is to spread requests), API gateway (when it also does API jobs, such as checking logins)
 
-## Communication styles
+## Communication patterns
 
-Taught in [Communication styles](docs/concepts/communication/00-overview.md), [API styles](docs/concepts/communication/01-api-styles.md), [REST](docs/concepts/communication/02-rest.md) and [gRPC](docs/concepts/communication/03-grpc.md). Sources: [hub research note](docs/research/communication-styles.md), [API styles research note](docs/research/api-styles.md).
+Taught in [Communication patterns](docs/concepts/communication/00-overview.md), [API styles](docs/concepts/communication/01-api-styles.md), [REST](docs/concepts/communication/02-rest.md) and [gRPC](docs/concepts/communication/03-grpc.md). Sources: [hub research note](docs/research/communication-styles.md), [API styles research note](docs/research/api-styles.md).
 
 **Communication pattern**: A way for programs to exchange messages. This repo uses three: request-response, server push and messaging. Kafka, gRPC and REST are not patterns.
 _Also called_: Communication style

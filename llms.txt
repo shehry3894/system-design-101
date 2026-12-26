@@ -6,7 +6,7 @@
 
 - [README](README.md): how the repo is organised and where to begin
 - [Glossary](CONTEXT.md): one-line definitions of every term, linked to where it is taught
-- [Page template](docs/_template.md): the section order every concept page follows (big idea, one idea per section, check yourself, remember, look it up later)
+- [Page template](docs/_template.md): the section order every concept page follows (big idea, one idea per section, check yourself, remember, where you are now, look it up later)
 
 ## Foundations
 
@@ -14,7 +14,7 @@
 
 ## Concepts
 
-- [Communication styles](docs/concepts/communication/00-overview.md): request-response, server push or messaging, each with a real-world analogy and its own diagram; the exact industry word for each name (style, framework, protocol, platform, broker); how to pick one; all 15 common terms (REST to Kafka) by group
+- [Communication patterns](docs/concepts/communication/00-overview.md): request-response, server push or messaging, each with a real-world analogy and its own diagram; the exact industry word for each name (style, framework, protocol, platform, broker); how to pick one; all 16 common names (REST to Kafka) by group
 - [API styles: GraphQL, gRPC, REST](docs/concepts/communication/01-api-styles.md): the same order asked for in each style, good and bad sides, which one to pick, measured speed; folded reference: design and run comparison tables, code, JSON-RPC, SOAP and MCP
 - [REST](docs/concepts/communication/02-rest.md): resources and URIs, methods (safe, idempotent), status codes, headers (incl. cookies, CORS, HSTS, traceparent, Idempotency-Key), stateless requests, caching with ETag, OpenAPI, versioning, push with SSE, REST with and without links (HATEOAS, Richardson Maturity Model), and a FastAPI orders example
 - [gRPC](docs/concepts/communication/03-grpc.md): RPC, the .proto contract, generated stub and servicer, four call types, HTTP/2 with the status in trailers, metadata, deadlines, retries, health and reflection, and a streaming example

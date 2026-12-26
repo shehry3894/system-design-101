@@ -6,6 +6,10 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 
 # <Decision name: option A, option B, option C>
 
+**Lesson <N>** · Before this: [<Page>](<relative path>) · [All lessons](<path to README.md>#start-here)
+
+<One sentence that links back: what the last lesson gave the reader, and why this one follows.>
+
 <1–2 sentences: what has to be decided. Everyday words only.>
 
 ## The big idea
@@ -46,7 +50,12 @@ grounds: []         # new terms this page explains (add them to CONTEXT.md)
 - <bullet>
 - <bullet>
 
-**Next:** [<Page>](<relative path>): <why it comes next>
+## Where you are now
+
+- **You can now:** <one thing the reader can do after this lesson>
+- **The next question:** <the question this lesson leaves open>
+
+**Next:** [Lesson <N+1>: <Page>](<relative path>). <How it answers that question.>
 
 ## Look it up later
 <For readers who come back to build something. One <details> block per topic:>
