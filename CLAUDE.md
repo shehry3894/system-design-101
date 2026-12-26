@@ -26,5 +26,6 @@ Goal: low cognitive load. Short pages, one idea at a time, real code behind ever
 - **Skills:** for every task, look for the best available skill and use it unasked: `grilling` + `domain-modeling` (mattpocock's `grill-with-docs`) to sharpen a design, `superpowers:brainstorming` for design work, `mattpocock-skills:research` for sources. Research notes are for the writer and may be long; anything the owner reads stays brief.
 - **Code:** Python (FastAPI and its usual libraries). Keep comments short; explanations go in the Markdown page.
 - **Chat** with the owner: always use the `caveman` skill for every reply: brief, to the point, structured. Questions to the owner stay in full sentences. Pages and code comments stay in normal prose.
+- **Page screenshots** for the owner: one image of the whole page, split into columns that read left to right, with folded parts closed. Break columns between blocks, never through a diagram or table.
 - **Checks before commit:** `python3 -m pytest examples scripts` and `python3 scripts/check_links.py`.
 - **Secrets:** never commit `.env` files. Only `*.example`.
